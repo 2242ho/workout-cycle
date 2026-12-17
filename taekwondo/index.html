@@ -113,12 +113,14 @@ window.addEventListener("unhandledrejection", function(e){
      border-radius:50%;background:rgba(2,4,8,.74);font-family:"Black Han Sans",Pretendard,sans-serif;
      font-style:normal;font-size:16px;color:#d9c6ff;letter-spacing:0}
   .btn.atk.cooling .cdTxt{display:flex}
-  .btn.combo{grid-column:span 2;width:auto;height:50px;flex-direction:row;gap:6px;font-size:11px;border-radius:25px;
+  .btn.combo{grid-column:span 3;width:auto;height:46px;flex-direction:row;gap:6px;font-size:11px;border-radius:23px;
      border-color:rgba(255,210,110,.8);
      background:radial-gradient(circle at 40% 30%,rgba(120,84,26,.96),rgba(24,14,4,.96) 72%)}
   .btn.combo .num{font-family:"Black Han Sans",Pretendard,sans-serif;font-size:16px;color:var(--gold2)}
   .btn.combo small{margin-top:0}
-  .atkGrid{display:grid;grid-template-columns:64px 64px;grid-auto-rows:64px;gap:7px}
+  .atkGrid{display:grid;grid-template-columns:58px 58px 58px;grid-auto-rows:58px;gap:6px}
+  .btn.atk[data-act="punch"]{border-color:rgba(255,214,140,.55)}
+  .btn.atk[data-act="narae"]{border-color:rgba(140,220,255,.6)}
   /* ---------- 롤 스타일 액티브 스킬 (무쌍 난전) ---------- */
   #skillWrap{display:none;gap:6px;align-items:center;pointer-events:auto}
   body.musou #skillWrap{display:flex}
@@ -136,9 +138,9 @@ window.addEventListener("unhandledrejection", function(e){
   @media (max-width:370px){
     .btn.move{width:50px;height:50px}
     .btn.block{width:56px;height:56px}
-    .btn.atk{width:58px;height:58px;font-size:10px}
-    .atkGrid{grid-template-columns:58px 58px;grid-auto-rows:58px;gap:6px}
-    .btn.combo{height:44px;font-size:10px}
+    .btn.atk{width:52px;height:52px;font-size:10px}
+    .atkGrid{grid-template-columns:52px 52px 52px;grid-auto-rows:52px;gap:5px}
+    .btn.combo{height:42px;font-size:10px}
     .btn.skill{width:46px;height:46px}
     .btn.skill .cdTxt{font-size:15px}
   }
@@ -201,6 +203,8 @@ window.addEventListener("unhandledrejection", function(e){
   .modeBtn.sel{border-color:var(--gold2);background:linear-gradient(180deg,rgba(62,48,20,.9),rgba(20,14,4,.9));
     box-shadow:0 0 20px rgba(217,164,65,.22);color:var(--gold2)}
   .modes + .stages{margin-top:14px}
+  .modes.gender{margin-top:18px;gap:6px}
+  .modes.gender .modeBtn{font-size:13px;padding:9px 6px;letter-spacing:.04em}
 
   /* ---------- 무쌍 난전 HUD ---------- */
   #mhud{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:12px;text-align:right;
@@ -320,10 +324,9 @@ window.addEventListener("unhandledrejection", function(e){
         <button class="btn skill" data-skill="invincible" aria-label="금강불괴"><span class="em">🛡️</span><small>금강불괴</small><i class="cdTxt"></i></button>
       </div>
       <div class="atkGrid">
-        <button class="btn atk" data-act="front"><span class="em">🦵</span>앞차기</button>
-        <button class="btn atk" data-act="round"><span class="em">🌀</span>돌려차기</button>
-        <button class="btn atk" data-act="flying"><span class="em">💥</span>날아차기</button>
-        <button class="btn atk" data-act="slam"><span class="em">🌋</span>내려찍기<i class="cdTxt"></i></button>
+        <button class="btn atk" data-act="punch"><span class="em">👊</span>정권</button>
+        <button class="btn atk" data-act="kick"><span class="em">🦵</span>발차기</button>
+        <button class="btn atk" data-act="narae"><span class="em">🕊️</span>나래차기<i class="cdTxt"></i></button>
         <button class="btn combo" data-act="combo"><span class="num">10단</span><small>콤보</small></button>
       </div>
     </div>
@@ -339,6 +342,10 @@ window.addEventListener("unhandledrejection", function(e){
       <div class="seal">默魂</div>
       <div class="brand">태권도 <em>3D</em><br>묵혼</div>
       <div class="sub">TAEKWONDO · INK SOUL</div>
+      <div class="modes gender">
+        <button class="modeBtn sel" id="sexMale">♂ 남자</button>
+        <button class="modeBtn" id="sexFemale">♀ 여자</button>
+      </div>
       <div class="modes">
         <button class="modeBtn sel" id="modeDuel">⚔ 1:1 대련</button>
         <button class="modeBtn" id="modeMusou">🔥 무쌍 난전</button>
@@ -5021,11 +5028,12 @@ var rand = function (a, b) { return a + Math.random() * (b - a); };
 
 /* ---------- 저장 ---------- */
 var SAVE_KEY = 'mo_save_v1';
-var save = { bestCombo: 0, cleared: 0, muted: false, bestKo: 0 };
+var save = { bestCombo: 0, cleared: 0, muted: false, bestKo: 0, gender: 'male' };
 try {
   var raw = localStorage.getItem(SAVE_KEY);
-  if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') { save.bestCombo = o.bestCombo | 0; save.cleared = o.cleared | 0; save.muted = !!o.muted; save.bestKo = o.bestKo | 0; } }
+  if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') { save.bestCombo = o.bestCombo | 0; save.cleared = o.cleared | 0; save.muted = !!o.muted; save.bestKo = o.bestKo | 0; save.gender = o.gender === 'female' ? 'female' : 'male'; } }
 } catch (e) {}
+var HERO_GENDER = save.gender === 'female' ? 'female' : 'male';
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------- 스테이지 정의 ---------- */
@@ -5429,6 +5437,36 @@ function swoosh(pos, dir, high) {
   scene.add(p); fx.push(p);
 }
 
+/* 주먹 궤적 (흰색·금색) */
+function punchFx(f, fist) {
+  var sgn = f.facing > 0 ? 1 : -1;
+  var y = fist === 'R' ? 1.30 : 1.22;
+  var m = new THREE.MeshBasicMaterial({ map: T_SWOOSH, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xfff3c8 });
+  var pl = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.26), m);
+  pl.position.set(f.x + sgn * 0.42, y, 0.03);
+  pl.scale.set(sgn, 1, 1);
+  pl.userData = { life: 0.15, t: 0, swoosh: true };
+  scene.add(pl); fx.push(pl);
+  var gl = addSprite(T_GLOW, new THREE.Vector3(f.x + sgn * 0.46, y, 0.02), 0.20, 0xfff0b0, 0.12);
+  gl.userData.grow = 2.4;
+}
+/* 나래차기 2연타 궤적 (청록 + 금색) */
+function kickTwinFx(f) {
+  var sgn = f.facing > 0 ? 1 : -1;
+  var cols = [0x8fe4ff, 0xffd980];
+  for (var i = 0; i < 2; i++) {
+    var m = new THREE.MeshBasicMaterial({ map: T_SWOOSH, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, color: cols[i] });
+    var pl = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.66), m);
+    pl.position.set(f.x + sgn * (0.55 + i * 0.12), 1.06 + i * 0.22, 0.05 + i * 0.01);
+    pl.scale.set(sgn, 1, 1);
+    pl.rotation.z = sgn * (i ? -0.16 : 0.12);
+    pl.userData = { life: 0.24, t: 0, swoosh: true };
+    scene.add(pl); fx.push(pl);
+  }
+  var gl = addSprite(T_GLOW, new THREE.Vector3(f.x + sgn * 0.5, 1.15, 0.04), 0.34, 0xbfeeff, 0.16);
+  gl.userData.grow = 2.2;
+}
+
 /* 먹물 임팩트 */
 var T_INK = null;
 function inkTexMake() {
@@ -5489,13 +5527,68 @@ function updateFx(dt) {
 
 /* ---------- 오디오 ---------- */
 var AC = null, master = null, muted = false;
+var AUX = { sat: null, comp: null, conv: null, revSend: null, revWet: null };
+
+/* 짧은 도장 울림용 임펄스 응답 (초기 반사 + 감쇠 잔향) */
+function makeRoomIR(dur, decay, damp) {
+  var rate = AC.sampleRate;
+  var len = Math.max(1, Math.floor(rate * dur));
+  var buf = AC.createBuffer(2, len, rate);
+  var taps = [0.006, 0.011, 0.017, 0.024, 0.033, 0.046];
+  for (var ch = 0; ch < 2; ch++) {
+    var d = buf.getChannelData(ch);
+    var prev = 0;
+    for (var i = 0; i < len; i++) {
+      var tt = i / len;
+      var env = Math.pow(1 - tt, decay);
+      var n = Math.random() * 2 - 1;
+      prev = prev * damp + n * (1 - damp);   /* 살짝 눌러 둔 탁한 잔향 */
+      d[i] = prev * env * 0.9;
+    }
+    for (var k = 0; k < taps.length; k++) {
+      var idx = Math.floor(taps[k] * rate * (ch ? 1.07 : 1.0));
+      if (idx < len) d[idx] += (0.65 - k * 0.09) * (ch ? -1 : 1);
+    }
+  }
+  return buf;
+}
+/* 부드러운 탄젠트 새츄레이션 — 펀치감을 단단하게 */
+function makeSatCurve(k) {
+  var n = 2048, curve = new Float32Array(n), norm = Math.tanh(k);
+  for (var i = 0; i < n; i++) {
+    var x = (i / (n - 1)) * 2 - 1;
+    curve[i] = Math.tanh(k * x) / norm;
+  }
+  return curve;
+}
 function audioInit() {
   if (AC) return;
   var C = window.AudioContext || window.webkitAudioContext;
   if (!C) return;
   try {
     AC = new C();
-    master = AC.createGain(); master.gain.value = save.muted ? 0 : 0.9; master.connect(AC.destination);
+    master = AC.createGain();
+    master.gain.value = save.muted ? 0 : 0.9;
+    /* 마스터 → 새츄레이터 → 리미터 → 스피커 */
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 22; comp.ratio.value = 3.2;
+    comp.attack.value = 0.003; comp.release.value = 0.16;
+    var sat = AC.createWaveShaper();
+    sat.curve = makeSatCurve(1.9);
+    sat.oversample = '2x';
+    sat.connect(comp);
+    comp.connect(AC.destination);
+    master.connect(sat);
+    /* 짧은 룸 리버브 (wet 약 19%) */
+    try {
+      var conv = AC.createConvolver();
+      conv.buffer = makeRoomIR(0.20, 2.6, 0.34);
+      var send = AC.createGain(); send.gain.value = 0.20;
+      var wet = AC.createGain(); wet.gain.value = 0.85;
+      master.connect(send); send.connect(conv); conv.connect(wet); wet.connect(comp);
+      AUX.conv = conv; AUX.revSend = send; AUX.revWet = wet;
+    } catch (e) {}
+    AUX.sat = sat; AUX.comp = comp;
   } catch (e) { AC = null; }
 }
 function noiseBuf(dur) {
@@ -5546,31 +5639,49 @@ function pickKoreanVoice() {
 function voxSynth(kind) {
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var seed = rand(0.92, 1.09);
-  var base = (kind === 'hurt' ? 148 : kind === 'skill' || kind === 'combo' ? 168 : 190) * seed;
-  var dur = kind === 'skill' || kind === 'combo' ? 0.4 : kind === 'hurt' ? 0.22 : 0.17;
-  var o = AC.createOscillator(); o.type = 'sawtooth';
-  o.frequency.setValueAtTime(base * 1.18, t);
-  o.frequency.exponentialRampToValueAtTime(base * (kind === 'hurt' ? 0.62 : 0.82), t + dur);
-  var f1 = AC.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 5.5;
-  f1.frequency.value = (kind === 'hurt' ? 500 : 640) * seed;
-  var f2 = AC.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 7;
-  f2.frequency.value = (kind === 'hurt' ? 1040 : 1180) * seed;
-  var g = AC.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(kind === 'skill' || kind === 'combo' ? 0.34 : 0.26, t + 0.025);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(f1); f1.connect(g); o.connect(f2); f2.connect(g); g.connect(master);
-  o.start(t); o.stop(t + dur + 0.03);
-  /* 첫 자음 'ㅎ/ㄱ' 숨소리 */
-  if (kind !== 'hurt') {
-    var src = AC.createBufferSource(); src.buffer = noiseBufC(0.1); src.playbackRate.value = rand(0.9, 1.25);
-    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2400;
-    var ng = AC.createGain();
-    ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.13, t + 0.008);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
-    src.connect(hp); hp.connect(ng); ng.connect(master); src.start(t); src.stop(t + 0.09);
-  }
+  var fem = !!VOICE.fem;
+  var seed = rand(0.96, 1.05);
+  /* 낮은 성대 펄스(사인 기반) — 거친 톱니/사각파 대신 부드러운 발성 */
+  var dur = kind === 'combo' || kind === 'skill' ? 0.42 : kind === 'hurt' ? 0.26 : 0.20;
+  var base = (kind === 'hurt' ? 132 : kind === 'combo' || kind === 'skill' ? 156 : 178) * seed * (fem ? 1.62 : 1);
+  var body = AC.createGain();
+  body.gain.setValueAtTime(0.0001, t);
+  body.gain.exponentialRampToValueAtTime(kind === 'hurt' ? 0.16 : 0.20, t + 0.022);
+  body.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  /* 사람 목소리 같은 기음 + 약한 비브라토 */
+  var o = AC.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(base * 1.20, t);
+  o.frequency.exponentialRampToValueAtTime(base * (kind === 'hurt' ? 0.74 : 0.90), t + dur);
+  var vib = AC.createOscillator(), vg = AC.createGain();
+  vib.type = 'sine'; vib.frequency.value = 5.2; vg.gain.value = base * 0.018;
+  vib.connect(vg); vg.connect(o.frequency);
+  var o2 = AC.createOscillator();      /* 2차 배음(가슴 울림) */
+  o2.type = 'sine';
+  o2.frequency.setValueAtTime(base * 2.0, t);
+  o2.frequency.exponentialRampToValueAtTime(base * (kind === 'hurt' ? 1.3 : 1.55), t + dur);
+  var og2 = AC.createGain(); og2.gain.value = 0.30;
+  /* 포먼트: 모음 '아/어' 대역 */
+  var f1 = AC.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 2.4;
+  f1.frequency.setValueAtTime((fem ? 900 : 700) * seed, t);
+  f1.frequency.exponentialRampToValueAtTime((fem ? 620 : 520) * seed, t + dur);
+  var f2 = AC.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 3.2;
+  f2.frequency.setValueAtTime((fem ? 1900 : 1250) * seed, t);
+  f2.frequency.exponentialRampToValueAtTime((fem ? 1350 : 900) * seed, t + dur);
+  o.connect(f1); f1.connect(body);
+  o2.connect(og2); og2.connect(f2); f2.connect(body);
+  body.connect(master);
+  o.start(t); o.stop(t + dur + 0.05);
+  o2.start(t); o2.stop(t + dur + 0.05);
+  vib.start(t); vib.stop(t + dur + 0.05);
+  /* 첫 숨(ㅎ) */
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.12); src.playbackRate.value = rand(0.9, 1.15);
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = fem ? 1800 : 1300;
+  var ng = AC.createGain();
+  ng.gain.setValueAtTime(0.0001, t);
+  ng.gain.exponentialRampToValueAtTime(0.05, t + 0.012);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  src.connect(hp); hp.connect(ng); ng.connect(master); src.start(t); src.stop(t + 0.1);
 }
 function sayLine(kind) {
   if (muted) return null;
@@ -5588,6 +5699,7 @@ function sayLine(kind) {
       var u = new window.SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR';
       u.rate = 1.07; u.pitch = 0.68; u.volume = 1;     /* 낮고 힘찬 톤 */
+      if (VOICE.fem) { u.rate = 1.12; u.pitch = 1.42; }   /* 여자 주인공: 밝고 높은 톤 */
       var v = pickKoreanVoice();
       if (v) { u.voice = v; u.lang = v.lang || 'ko-KR'; }
       var done = false;
@@ -5611,102 +5723,258 @@ if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
 
 /* ---------- 타격음 ---------- */
 var lastHitSfxT = 0;
+var HITSTREAK = { t: -9, n: 0 };
 function sfxHit(power, kind) {
   sfxLog('hit:' + (kind || 'kick'));
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var thin = (t - lastHitSfxT) < 0.028;   /* 동시 다중 타격 시 소리 얇게 */
+  var now = performance.now() / 1000;
+  if (now - HITSTREAK.t < 0.55) HITSTREAK.n++; else HITSTREAK.n = 1;
+  HITSTREAK.t = now;
+  var n = HITSTREAK.n;
+  var step = Math.min(4, Math.floor((n - 1) / 2));
+  var esc = 1 + step * 0.06;                 /* 1.00 → 1.06 → 1.12 → 1.18 */
+  var accent = (n === 3 || n === 5 || n % 10 === 0);
+  var thin = (t - lastHitSfxT) < 0.028;
   lastHitSfxT = t;
-  var vp = rand(0.9, 1.12);               /* 피치 변주 */
-  var pv = power * (thin ? 0.55 : 1);
-  /* 1) 저음 서브베이스 임팩트 */
-  var o = AC.createOscillator(), g = AC.createGain();
+  var vp = rand(0.94, 1.07) * esc;
+  var pv = (power || 0.9) * (thin ? 0.6 : 1) * (accent ? 1.12 : 1);
+
+  /* 1) Body Thud: 115 → 36Hz, 75ms — 단단한 타격 압력 */
+  var o = AC.createOscillator(), og = AC.createGain(), olp = AC.createBiquadFilter();
   o.type = 'sine';
-  var f0 = (kind === 'kick' ? 215 : 150) * vp;
-  o.frequency.setValueAtTime(f0, t);
-  o.frequency.exponentialRampToValueAtTime(f0 * 0.26, t + 0.13);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * pv, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.23);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25);
-  /* 2) 몸통 서브 (저역 삼각파) */
-  var s2 = AC.createOscillator(), g2 = AC.createGain();
+  o.frequency.setValueAtTime((kind === 'punch' ? 128 : 115) * vp, t);
+  o.frequency.exponentialRampToValueAtTime(36, t + 0.075);
+  olp.type = 'lowpass'; olp.frequency.value = 430; olp.Q.value = 0.7;
+  og.gain.setValueAtTime(0.0001, t);
+  og.gain.exponentialRampToValueAtTime(0.55 * pv, t + 0.004);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.135);
+  o.connect(olp); olp.connect(og); og.connect(master);
+  o.start(t); o.stop(t + 0.15);
+
+  /* 2) 몸통 저역 노크 */
+  var s2 = AC.createOscillator(), g2 = AC.createGain(), lp2 = AC.createBiquadFilter();
   s2.type = 'triangle';
   s2.frequency.setValueAtTime(78 * vp, t);
-  s2.frequency.exponentialRampToValueAtTime(38, t + 0.18);
-  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.42 * pv, t + 0.008);
-  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-  s2.connect(g2); g2.connect(master); s2.start(t); s2.stop(t + 0.28);
-  /* 3) 찰진 크랙 노이즈 */
+  s2.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+  lp2.type = 'lowpass'; lp2.frequency.value = 260; lp2.Q.value = 1.1;
+  g2.gain.setValueAtTime(0.0001, t);
+  g2.gain.exponentialRampToValueAtTime(0.34 * pv, t + 0.008);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  s2.connect(lp2); lp2.connect(g2); g2.connect(master);
+  s2.start(t); s2.stop(t + 0.26);
+
+  /* 3) Flesh/Cloth Snap: 1.0~2.4kHz 밴드패스 노이즈 20~35ms */
   var src = AC.createBufferSource(); src.buffer = noiseBufC(0.2); src.playbackRate.value = vp;
   var bp = AC.createBiquadFilter(); bp.type = 'bandpass';
-  bp.frequency.value = (kind === 'kick' ? 2250 : 1350) * vp; bp.Q.value = 0.95;
+  bp.frequency.value = (kind === 'punch' ? 1050 : 1800) * vp; bp.Q.value = 1.2;
   var g3 = AC.createGain();
-  g3.gain.setValueAtTime(0.0001, t); g3.gain.exponentialRampToValueAtTime(0.42 * pv, t + 0.003);
-  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.115);
-  src.connect(bp); bp.connect(g3); g3.connect(master); src.start(t); src.stop(t + 0.14);
-  /* 4) 짧은 하이 크랙 (동시 타격 때는 생략) */
+  g3.gain.setValueAtTime(0.0001, t);
+  g3.gain.exponentialRampToValueAtTime(0.42 * pv, t + 0.003);
+  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+  src.connect(bp); bp.connect(g3); g3.connect(master); src.start(t); src.stop(t + 0.05);
+
+  /* 3b) 도복 옷감 스치는 잔향 */
+  var csrc = AC.createBufferSource(); csrc.buffer = noiseBufC(0.16); csrc.playbackRate.value = rand(0.85, 1.05);
+  var cbp = AC.createBiquadFilter(); cbp.type = 'bandpass'; cbp.Q.value = 0.8;
+  cbp.frequency.setValueAtTime(2400 * vp, t + 0.005);
+  cbp.frequency.exponentialRampToValueAtTime(900, t + 0.10);
+  var cg = AC.createGain();
+  cg.gain.setValueAtTime(0.0001, t + 0.003);
+  cg.gain.exponentialRampToValueAtTime(0.13 * pv, t + 0.013);
+  cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  csrc.connect(cbp); cbp.connect(cg); cg.connect(master); csrc.start(t); csrc.stop(t + 0.13);
+
+  /* 4) Air Crack: 3.2kHz 하이패스 12ms */
   if (!thin) {
-    var src2 = AC.createBufferSource(); src2.buffer = noiseBufC(0.08); src2.playbackRate.value = rand(1.0, 1.35);
-    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3300;
+    var s4 = AC.createBufferSource(); s4.buffer = noiseBufC(0.06); s4.playbackRate.value = rand(1.1, 1.4);
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200 * Math.min(1.2, vp);
     var g4 = AC.createGain();
-    g4.gain.setValueAtTime(0.0001, t); g4.gain.exponentialRampToValueAtTime(0.26 * pv, t + 0.002);
-    g4.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    src2.connect(hp); hp.connect(g4); g4.connect(master); src2.start(t); src2.stop(t + 0.07);
+    g4.gain.setValueAtTime(0.0001, t);
+    g4.gain.exponentialRampToValueAtTime(0.22 * pv, t + 0.002);
+    g4.gain.exponentialRampToValueAtTime(0.0001, t + 0.014);
+    s4.connect(hp); hp.connect(g4); g4.connect(master); s4.start(t); s4.stop(t + 0.03);
+  }
+
+  /* 5) 악센트(3·5·10타): 더블 임팩트 + 서브 붐 */
+  if (accent) {
+    var d = 0.055;
+    var a1 = AC.createBufferSource(); a1.buffer = noiseBufC(0.12); a1.playbackRate.value = 1.25;
+    var ab = AC.createBiquadFilter(); ab.type = 'bandpass'; ab.frequency.value = 2100; ab.Q.value = 1.0;
+    var ag = AC.createGain();
+    ag.gain.setValueAtTime(0.0001, t + d);
+    ag.gain.exponentialRampToValueAtTime(0.30 * pv, t + d + 0.004);
+    ag.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.05);
+    a1.connect(ab); ab.connect(ag); ag.connect(master); a1.start(t + d); a1.stop(t + d + 0.06);
+    var sub = AC.createOscillator(), sg = AC.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(72, t + 0.01);
+    sub.frequency.exponentialRampToValueAtTime(30, t + 0.26);
+    sg.gain.setValueAtTime(0.0001, t + 0.01);
+    sg.gain.exponentialRampToValueAtTime(0.32 * Math.min(1.35, pv), t + 0.02);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+    sub.connect(sg); sg.connect(master); sub.start(t + 0.01); sub.stop(t + 0.32);
+    sfxLog('hit:accent' + n);
   }
 }
+
+/* 맞았을 때: 적을 때릴 때와 확실히 구분되는 둔탁한 피격음 */
+function sfxHurt(power) {
+  sfxLog('hurt');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var vp = rand(0.94, 1.05);
+  var pv = power || 0.85;
+  /* 1) 복부 충격 85 → 28Hz */
+  var o = AC.createOscillator(), og = AC.createGain(), lp = AC.createBiquadFilter();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(85 * vp, t);
+  o.frequency.exponentialRampToValueAtTime(28, t + 0.14);
+  lp.type = 'lowpass'; lp.frequency.value = 300; lp.Q.value = 0.9;
+  og.gain.setValueAtTime(0.0001, t);
+  og.gain.exponentialRampToValueAtTime(0.62 * pv, t + 0.006);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+  o.connect(lp); lp.connect(og); og.connect(master); o.start(t); o.stop(t + 0.32);
+
+  /* 2) 귀 먹먹한 저역 공명 */
+  var r = AC.createOscillator(), rg = AC.createGain();
+  r.type = 'sine';
+  r.frequency.setValueAtTime(150 * vp, t + 0.02);
+  r.frequency.exponentialRampToValueAtTime(110, t + 0.50);
+  rg.gain.setValueAtTime(0.0001, t + 0.02);
+  rg.gain.exponentialRampToValueAtTime(0.15 * pv, t + 0.09);
+  rg.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+  r.connect(rg); rg.connect(master); r.start(t + 0.02); r.stop(t + 0.58);
+
+  /* 3) 숨이 턱 막히는 호흡 노이즈 */
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.5); src.playbackRate.value = rand(0.8, 0.95);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 720; bp.Q.value = 1.1;
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.20 * pv, t + 0.10);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+  src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(master); src.start(t + 0.02); src.stop(t + 0.46);
+
+  /* 4) 맞은 자리 짧은 크랙 */
+  var c = AC.createBufferSource(); c.buffer = noiseBufC(0.1); c.playbackRate.value = rand(0.9, 1.1);
+  var cbp = AC.createBiquadFilter(); cbp.type = 'bandpass'; cbp.frequency.value = 1400; cbp.Q.value = 1.1;
+  var cg = AC.createGain();
+  cg.gain.setValueAtTime(0.0001, t);
+  cg.gain.exponentialRampToValueAtTime(0.18 * pv, t + 0.004);
+  cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.10);
+  c.connect(cbp); cbp.connect(cg); cg.connect(master); c.start(t); c.stop(t + 0.12);
+}
+
 function sfxWhoosh(high, kind) {
   sfxLog('whoosh:' + (kind || (high ? 'high' : 'low')));
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.4);
-  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+  /* 순수 공기 노이즈 + 밴드패스 주파수 스윕 (사인/삼각 톤 없음) */
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.5); src.playbackRate.value = rand(0.95, 1.08);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass';
   var g = AC.createGain();
+  src.connect(bp); bp.connect(g); g.connect(master);
   if (kind === 'front') {
-    /* 날카로운 쪼옥 */
-    bp.Q.value = 1.4;
-    bp.frequency.setValueAtTime(2600, t);
-    bp.frequency.exponentialRampToValueAtTime(900, t + 0.12);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
-    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.18);
+    /* 짧고 날카로운 공기 가르기 */
+    bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(420, t);
+    bp.frequency.exponentialRampToValueAtTime(1500, t + 0.055);
+    bp.frequency.exponentialRampToValueAtTime(520, t + 0.15);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.20, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    src.start(t); src.stop(t + 0.19);
     return;
   }
   if (kind === 'spin') {
-    /* 휘익 회오리 — 주파수가 올랐다 내려오는 소용돌이 */
-    bp.Q.value = 3.6;
-    bp.frequency.setValueAtTime(620, t);
-    bp.frequency.exponentialRampToValueAtTime(2400, t + 0.17);
-    bp.frequency.exponentialRampToValueAtTime(700, t + 0.36);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.06);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.42);
+    /* 350 → 1700 → 350Hz 회오리 */
+    bp.Q.value = 2.4;
+    bp.frequency.setValueAtTime(350, t);
+    bp.frequency.exponentialRampToValueAtTime(1700, t + 0.20);
+    bp.frequency.exponentialRampToValueAtTime(350, t + 0.42);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.07);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.44);
+    src.start(t); src.stop(t + 0.46);
     return;
   }
   if (kind === 'dash') {
-    /* 슈웅 — 돌진하며 열리는 저역 */
-    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.2;
-    lp.frequency.setValueAtTime(380, t);
-    lp.frequency.exponentialRampToValueAtTime(3200, t + 0.24);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.1);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-    src.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.36);
+    /* 돌진: 저역이 열렸다 닫히는 슈웅 */
+    var bp2 = AC.createBiquadFilter(); bp2.type = 'bandpass'; bp2.Q.value = 0.9;
+    bp2.frequency.setValueAtTime(300, t);
+    bp2.frequency.exponentialRampToValueAtTime(2600, t + 0.26);
+    bp2.frequency.exponentialRampToValueAtTime(600, t + 0.44);
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+    src.disconnect();
+    src.connect(bp2); bp2.connect(hp); hp.connect(g);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.26, t + 0.10);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+    src.start(t); src.stop(t + 0.48);
     return;
   }
-  bp.frequency.setValueAtTime(high ? 1400 : 900, t);
-  bp.frequency.exponentialRampToValueAtTime(high ? 420 : 300, t + 0.22);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.04);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-  src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.3);
+  if (kind === 'punch') {
+    /* 정권: 아주 짧은 공기 스치기 */
+    bp.Q.value = 1.3;
+    bp.frequency.setValueAtTime(900, t);
+    bp.frequency.exponentialRampToValueAtTime(2100, t + 0.035);
+    bp.frequency.exponentialRampToValueAtTime(700, t + 0.10);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.13, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    src.start(t); src.stop(t + 0.13);
+    return;
+  }
+  if (kind === 'combo') {
+    /* 연타용 짧은 이중 휘익 */
+    bp.Q.value = 1.6;
+    bp.frequency.setValueAtTime(600, t);
+    bp.frequency.exponentialRampToValueAtTime(2200, t + 0.09);
+    bp.frequency.exponentialRampToValueAtTime(800, t + 0.20);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.17, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.21);
+    src.start(t); src.stop(t + 0.23);
+    return;
+  }
+  bp.Q.value = 1.5;
+  bp.frequency.setValueAtTime(high ? 700 : 350, t);
+  bp.frequency.exponentialRampToValueAtTime(high ? 1700 : 1200, t + 0.12);
+  bp.frequency.exponentialRampToValueAtTime(high ? 500 : 350, t + 0.26);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(high ? 0.19 : 0.16, t + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  src.start(t); src.stop(t + 0.30);
 }
 function sfxBlock() {
   sfxLog('block');
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var o = AC.createOscillator(), g = AC.createGain();
-  o.type = 'square'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(420, t + 0.09);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
+  /* 두꺼운 팔뚝으로 받아내는 '툭' — 저역 임팩트 + 눌린 살/도복 */
+  var o = AC.createOscillator(), og = AC.createGain(), lp = AC.createBiquadFilter();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(62, t + 0.09);
+  lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 0.8;
+  og.gain.setValueAtTime(0.0001, t);
+  og.gain.exponentialRampToValueAtTime(0.36, t + 0.005);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(lp); lp.connect(og); og.connect(master); o.start(t); o.stop(t + 0.18);
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.16); src.playbackRate.value = rand(0.85, 1.0);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 560; bp.Q.value = 1.6;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.24, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.13);
+  var s3 = AC.createBufferSource(); s3.buffer = noiseBufC(0.08); s3.playbackRate.value = 1.15;
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
+  var g3 = AC.createGain();
+  g3.gain.setValueAtTime(0.0001, t);
+  g3.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
+  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  s3.connect(hp); hp.connect(g3); g3.connect(master); s3.start(t); s3.stop(t + 0.07);
 }
 function sfxCombo(n) {
   sfxLog('combo:' + n);
@@ -5735,19 +6003,12 @@ function sfxSlamAir() {
   sfxLog('slam:air');
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var o = AC.createOscillator(), g = AC.createGain();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(220, t);
-  o.frequency.exponentialRampToValueAtTime(880, t + 0.28);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.08);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.34);
-  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.34); src.playbackRate.value = rand(0.95, 1.1);
-  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.4;
-  bp.frequency.setValueAtTime(700, t);
-  bp.frequency.exponentialRampToValueAtTime(2600, t + 0.3);
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.4); src.playbackRate.value = rand(0.95, 1.1);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.0;
+  bp.frequency.setValueAtTime(300, t);
+  bp.frequency.exponentialRampToValueAtTime(2100, t + 0.30);
   var g2 = AC.createGain();
-  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.1, t + 0.12);
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.2, t + 0.12);
   g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
   src.connect(bp); bp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.36);
 }
@@ -5884,18 +6145,32 @@ function sfxShieldPing() {
   sfxLog('shield:ping');
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var o = AC.createOscillator(), g = AC.createGain();
-  o.type = 'triangle'; o.frequency.setValueAtTime(1500, t);
-  o.frequency.exponentialRampToValueAtTime(1100, t + 0.12);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
-  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.12); src.playbackRate.value = 1.5;
-  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.value = 3000;
+  /* 금강불괴: 맑은 금속/에너지가 튕기는 소리 (비조화 배음) */
+  var parts = [1240, 1870, 2790, 3860];
+  for (var i = 0; i < parts.length; i++) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = i < 2 ? 'sine' : 'triangle';
+    o.frequency.setValueAtTime(parts[i] * rand(0.99, 1.01), t);
+    o.frequency.exponentialRampToValueAtTime(parts[i] * 0.88, t + 0.5);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11 / (i * 0.7 + 1), t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55 - i * 0.08);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.6);
+  }
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.1); src.playbackRate.value = 1.6;
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5200;
   var g2 = AC.createGain();
-  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.1, t + 0.004);
-  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
-  src.connect(bp); bp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.12);
+  g2.gain.setValueAtTime(0.0001, t);
+  g2.gain.exponentialRampToValueAtTime(0.10, t + 0.003);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  src.connect(hp); hp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.11);
+  var sub = AC.createOscillator(), sg = AC.createGain();
+  sub.type = 'sine'; sub.frequency.setValueAtTime(140, t);
+  sub.frequency.exponentialRampToValueAtTime(70, t + 0.14);
+  sg.gain.setValueAtTime(0.0001, t);
+  sg.gain.exponentialRampToValueAtTime(0.16, t + 0.006);
+  sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  sub.connect(sg); sg.connect(master); sub.start(t); sub.stop(t + 0.2);
 }
 function setMuted(m) {
   muted = m;
@@ -5926,12 +6201,19 @@ function trimClip(clip, t0, t1) {
 }
 
 var MOVES = {
+  /* 정권: 가장 빠른 기본기. 좌우 번갈아 지르고 살짝 스텝인 */
+  punch: { clip: 'punchL', speed: 1.30, impact: 0.11, total: 0.31, dmg: 6, range: 1.36, kind: 'punch', kb: 0.05, hitstun: 0.24, ki: 15, high: false, fx: 'jab', step: 0.11 },
+  /* 발차기: 묵직한 회전 발차기. 긴 사거리 + 넉백 */
+  kick: { clip: 'round', speed: 1.20, impact: 0.34, total: 0.82, dmg: 14, range: 2.02, kind: 'kick', kb: 0.34, hitstun: 0.46, ki: 14, high: true, spin: true, fx: 'spin' },
+  /* 나래차기: 도약 돌진 + 왼발·오른발 2연타 */
+  narae: { clip: 'flying', speed: 1.06, impact: 0.25, total: 1.02, dmg: 11, range: 2.55, kind: 'kick', kb: 0.10, hitstun: 0.38, ki: 16, high: true, leap: 2.15, fx: 'dash', twin: true, twinAt: 0.50, twinDmg: 13 },
   front: { clip: 'front', speed: 1.62, impact: 0.28, total: 0.52, dmg: 7, range: 1.55, kind: 'kick', kb: 0.10, hitstun: 0.34, ki: 13, high: false, fx: 'wind' },
   round: { clip: 'round', speed: 1.25, impact: 0.36, total: 0.80, dmg: 12, range: 1.85, kind: 'kick', kb: 0.28, hitstun: 0.44, ki: 15, high: true, spin: true, fx: 'spin' },
   flying: { clip: 'flying', speed: 1.15, impact: 0.34, total: 0.64, dmg: 16, range: 2.45, kind: 'kick', kb: 0.55, hitstun: 0.55, ki: 20, high: true, leap: 1.55, fx: 'dash' },
   slam: { clip: 'flying', speed: 0.92, impact: 0.58, total: 0.78, dmg: 15, range: 1.85, kind: 'kick', kb: 0.5, hitstun: 0.8, ki: 18, high: true, slam: true, peak: 1.55, up: 0.30, down: 0.28, stun: 0.95, fx: 'slam' },
   combo: { clip: 'combo', speed: 1.7, impact: 999, total: 1.72, dmg: 0, range: 1.95, kind: 'punch', combo: true }
 };
+var PUNCH_ALT = false;
 
 function makeBelt(rad, color) {
   var geo = new THREE.TorusGeometry(rad, 0.045, 8, 26);
@@ -6079,6 +6361,11 @@ Fighter.prototype.update = function (dt) {
       var want = Math.min(hits, Math.floor(u * hits) + (a.t > 0.12 ? 1 : 0));
       if (want > a.hitCount) { a.hitCount = want; this.pendingComboHit = want; }
     }
+    if (a.mv.twin && !a.twinDone && a.t >= (a.mv.twinAt || 0.45)) {
+      a.twinDone = true;
+      this.pendingHit2 = a;
+      this.play(a.mv.clip, { loop: false, restart: true, timeScale: (a.mv.speed || 1) * 1.18, fade: 0.05, clamp: true });
+    }
     if (a.t >= a.mv.total) { this.attack = null; this.toIdle(); }
   }
   /* 피격 복귀 */
@@ -6225,12 +6512,704 @@ async function build() {
   builtClips.flying = trimClip(builtClips.flying, 0.26, 0.92);
   builtClips.hurt = trimClip(builtClips.hurt, 0.0, 0.72);
   builtClips.ko = trimClip(builtClips.ko, 0.0, 1.95);
+  /* 주먹 클립: 콤보(연타) 클립의 앞부분을 잘라 좌/우 정권으로 쓴다 */
+  try {
+    var cDur = builtClips.combo.duration || 2.9;
+    var w = Math.min(0.40, Math.max(0.24, cDur * 0.15));
+    builtClips.punchL = trimClip(builtClips.combo, Math.min(0.05, cDur * 0.02), Math.min(0.05, cDur * 0.02) + w);
+    builtClips.punchR = trimClip(builtClips.combo, Math.min(0.05 + w + 0.06, cDur * 0.30), Math.min(0.05 + 2 * w + 0.06, cDur * 0.30) + w);
+    if (!builtClips.punchL.tracks.length) builtClips.punchL = builtClips.combo;
+    if (!builtClips.punchR.tracks.length) builtClips.punchR = builtClips.combo;
+  } catch (e) { builtClips.punchL = builtClips.combo; builtClips.punchR = builtClips.combo; }
   await loadStep(96, '거의 다 됐습니다');
 }
 
+/* ============================================================
+   주인공 커스텀 스킨 (남/여)
+   남: 동양인 근육질 · 금발 뾰족머리 · 반팔 도복
+   여: 동양인 볼륨감 · 흑발 단발 · 타이트 민소매 도복
+   공통: 가슴 태극 / 등판 '태권+발바닥' / 옆선 빨간 줄 / 흰 신발
+   ============================================================ */
+var HTEX = {};
+function heroTex(key, w, h, draw) {
+  if (HTEX[key]) return HTEX[key];
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  var g = c.getContext('2d');
+  draw(g, w, h);
+  var t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  HTEX[key] = t;
+  return t;
+}
+
+function heroMat(hex, opt) {
+  opt = opt || {};
+  var c = new THREE.Color(hex).convertSRGBToLinear();
+  var m = new THREE.MeshStandardMaterial({
+    color: c,
+    roughness: opt.r === undefined ? 0.66 : opt.r,
+    metalness: opt.m === undefined ? 0.04 : opt.m,
+    emissive: c,
+    emissiveIntensity: opt.e === undefined ? 0.05 : opt.e
+  });
+  if (opt.map) {
+    m.map = opt.map;
+    m.color = new THREE.Color(0xffffff);
+    m.emissive = new THREE.Color(0xffffff);
+    m.emissiveIntensity = opt.e === undefined ? 0.02 : opt.e;
+  }
+  return m;
+}
+
+/* --- 얼굴 텍스처 --- */
+function heroFaceTexture(fem) {
+  var key = fem ? 'faceF' : 'faceM';
+  return heroTex(key, 200, 132, function (g, w, h) {
+    var gr = g.createLinearGradient(0, 0, 0, h);
+    if (fem) {
+      gr.addColorStop(0, '#f0c39b'); gr.addColorStop(0.55, '#e6b78d'); gr.addColorStop(1, '#d3a077');
+    } else {
+      gr.addColorStop(0, '#e0aa76'); gr.addColorStop(0.55, '#d7a06c'); gr.addColorStop(1, '#c68b58');
+    }
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    /* 볼 터치 */
+    g.fillStyle = fem ? 'rgba(228,132,116,0.22)' : 'rgba(168,110,66,0.14)';
+    g.beginPath(); g.ellipse(w * 0.19, h * 0.63, w * 0.115, h * 0.115, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(w * 0.81, h * 0.63, w * 0.115, h * 0.115, 0, 0, 7); g.fill();
+    /* 눈썹 */
+    function brow(cx) {
+      g.fillStyle = fem ? '#3a2317' : '#4a2a12';
+      g.beginPath();
+      if (fem) {
+        g.moveTo(cx - 23, h * 0.280);
+        g.quadraticCurveTo(cx - 1, h * 0.222, cx + 23, h * 0.253);
+        g.quadraticCurveTo(cx - 1, h * 0.246, cx - 23, h * 0.302);
+      } else {
+        g.moveTo(cx - 26, h * 0.262);
+        g.quadraticCurveTo(cx, h * 0.192, cx + 26, h * 0.232);
+        g.quadraticCurveTo(cx, h * 0.222, cx - 26, h * 0.294);
+      }
+      g.closePath(); g.fill();
+    }
+    brow(w * 0.365); brow(w * 0.635);
+    /* 눈 */
+    function eye(cx) {
+      g.save();
+      g.fillStyle = '#faf5ee';
+      g.beginPath(); g.ellipse(cx, h * 0.372, fem ? 27 : 25, fem ? 15 : 14, 0, 0, 7); g.fill();
+      g.fillStyle = fem ? '#4a2a16' : '#3a2110';
+      g.beginPath(); g.ellipse(cx, h * 0.374, fem ? 12.5 : 11.5, fem ? 13 : 12, 0, 0, 7); g.fill();
+      g.fillStyle = '#120a05';
+      g.beginPath(); g.ellipse(cx, h * 0.374, fem ? 5.6 : 5.2, fem ? 7.6 : 7, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(cx - 3, h * 0.348, 3.2, 3.6, 0, 0, 7); g.fill();
+      /* 윗 눈꺼풀 + 속눈썹 */
+      g.strokeStyle = '#1e1008'; g.lineWidth = fem ? 6 : 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(cx - 24, h * 0.350); g.quadraticCurveTo(cx, h * 0.288, cx + 24, h * 0.344); g.stroke();
+      if (fem) {
+        g.lineWidth = 4;
+        g.beginPath(); g.moveTo(cx + 22, h * 0.340); g.lineTo(cx + 32, h * 0.315); g.stroke();
+        g.beginPath(); g.moveTo(cx - 22, h * 0.352); g.lineTo(cx - 30, h * 0.335); g.stroke();
+      }
+      g.restore();
+    }
+    eye(w * 0.365); eye(w * 0.635);
+    /* 코 */
+    g.strokeStyle = fem ? 'rgba(178,120,84,0.62)' : 'rgba(150,94,52,0.72)';
+    g.lineWidth = 3.2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(w * 0.5 - 1, h * 0.455); g.lineTo(w * 0.5 + 3, h * 0.600); g.stroke();
+    g.fillStyle = fem ? 'rgba(140,84,52,0.72)' : 'rgba(96,56,28,0.85)';
+    g.beginPath(); g.ellipse(w * 0.5 - 7, h * 0.623, 5, 3.1, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(w * 0.5 + 8, h * 0.623, 5, 3.1, 0, 0, 7); g.fill();
+    /* 입술 */
+    if (fem) {
+      g.fillStyle = '#c0556a';
+      g.beginPath();
+      g.moveTo(w * 0.5 - 25, h * 0.790);
+      g.quadraticCurveTo(w * 0.5 - 10, h * 0.752, w * 0.5, h * 0.775);
+      g.quadraticCurveTo(w * 0.5 + 10, h * 0.752, w * 0.5 + 25, h * 0.790);
+      g.quadraticCurveTo(w * 0.5, h * 0.865, w * 0.5 - 25, h * 0.790);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(120,40,58,0.55)'; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(w * 0.5 - 25, h * 0.790); g.quadraticCurveTo(w * 0.5, h * 0.812, w * 0.5 + 25, h * 0.788); g.stroke();
+    } else {
+      g.strokeStyle = '#8d3f30'; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(w * 0.5 - 22, h * 0.795); g.quadraticCurveTo(w * 0.5, h * 0.845, w * 0.5 + 22, h * 0.79); g.stroke();
+      g.strokeStyle = 'rgba(180,90,70,0.5)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(w * 0.5 - 16, h * 0.862); g.quadraticCurveTo(w * 0.5, h * 0.885, w * 0.5 + 16, h * 0.858); g.stroke();
+    }
+  });
+}
+
+/* --- 태극 문양 --- */
+function heroTaegukTexture() {
+  return heroTex('taeguk', 256, 256, function (g, w, h) {
+    var cx = w / 2, cy = h / 2, r = w * 0.46;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#1a4fa8';
+    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+    g.fillStyle = '#cf2029';
+    g.beginPath();
+    g.arc(cx, cy, r, Math.PI, Math.PI * 2);
+    g.arc(cx + r / 2, cy, r / 2, 0, Math.PI, true);
+    g.arc(cx - r / 2, cy, r / 2, 0, Math.PI, false);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(20,14,10,0.35)'; g.lineWidth = 4;
+    g.beginPath(); g.arc(cx, cy, r - 1, 0, 7); g.stroke();
+  });
+}
+
+/* --- 등판: 태 + 발바닥 + 권 --- */
+function heroBackTexture() {
+  if (window.__TK_BACKDBG) {
+    return heroTex('backdbg', 340, 260, function (g, w, h) {
+      var cols = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff8000', '#8000ff'];
+      for (var i = 0; i < 8; i++) {
+        g.fillStyle = cols[i];
+        g.fillRect(0, h * i / 8, w, h / 8 + 1);
+      }
+      g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 30px sans-serif';
+      for (var j = 0; j < 8; j++) g.fillText('B' + (j + 1), w * 0.5, h * (j + 0.5) / 8);
+    });
+  }
+  return heroTex('back', 400, 220, function (g, w, h) {
+    g.fillStyle = '#f8f6ee'; g.fillRect(0, 0, w, h);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 132px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    g.lineWidth = 6; g.strokeStyle = '#15130f'; g.fillStyle = '#15130f';
+    g.strokeText('\uD0DC', w * 0.225, h * 0.50);
+    g.fillText('\uD0DC', w * 0.225, h * 0.50);
+    g.strokeText('\uAD8C', w * 0.775, h * 0.50);
+    g.fillText('\uAD8C', w * 0.775, h * 0.50);
+    g.save();
+    g.translate(w * 0.5, h * 0.50);
+    g.rotate(-0.10);
+    g.fillStyle = '#b21c22';
+    var s = 0.80;
+    g.beginPath();
+    g.moveTo(-26 * s, -46 * s);
+    g.bezierCurveTo(-40 * s, -26 * s, -30 * s, 6 * s, -18 * s, 30 * s);
+    g.bezierCurveTo(-12 * s, 44 * s, 12 * s, 46 * s, 17 * s, 30 * s);
+    g.bezierCurveTo(28 * s, 4 * s, 38 * s, -26 * s, 22 * s, -48 * s);
+    g.bezierCurveTo(8 * s, -62 * s, -12 * s, -62 * s, -26 * s, -46 * s);
+    g.closePath(); g.fill();
+    var toes = [[-30, -66, 12, 9], [-12, -78, 9, 8], [4, -83, 8, 7], [19, -80, 7.5, 6.5], [32, -72, 6.5, 6]];
+    for (var i = 0; i < toes.length; i++) {
+      g.beginPath(); g.ellipse(toes[i][0] * s, toes[i][1] * s, toes[i][2] * s, toes[i][3] * s, 0, 0, 7); g.fill();
+    }
+    g.restore();
+  });
+}
+
+/* 몸통 실루엣 프로파일 [y, 반지름] */
+var HERO_PROF = {
+  male: [
+    [0.900, 0.176], [0.960, 0.167], [1.040, 0.155], [1.100, 0.152],
+    [1.170, 0.158], [1.240, 0.171], [1.300, 0.181], [1.360, 0.188],
+    [1.410, 0.190], [1.450, 0.177], [1.480, 0.150], [1.502, 0.108]
+  ],
+  female: [
+    [0.900, 0.150], [0.950, 0.160], [1.010, 0.162], [1.070, 0.140],
+    [1.120, 0.130], [1.180, 0.133], [1.250, 0.145], [1.310, 0.156],
+    [1.370, 0.164], [1.420, 0.166], [1.460, 0.152], [1.492, 0.116], [1.502, 0.098]
+  ]
+};
+
+function buildHeroSkin(model, fem) {
+  var B = {};
+  model.traverse(function (o) { if (o.isBone) B[o.name] = o; });
+  if (!B.mixamorigHead || !B.mixamorigHips || !B.mixamorigLeftArm) return 0;
+
+  var oldMeshes = [];
+  model.traverse(function (o) { if (o.isMesh) oldMeshes.push(o); });
+  oldMeshes.forEach(function (o) { o.visible = false; });
+
+  model.updateMatrixWorld(true);
+  var Minv = new THREE.Matrix4().copy(model.matrixWorld).invert();
+  function pv(n) {
+    var b = B[n], v = new THREE.Vector3();
+    if (b) b.getWorldPosition(v);
+    return v.applyMatrix4(Minv);
+  }
+  var PHips = pv('mixamorigHips'), PSpine = pv('mixamorigSpine'), PSpine1 = pv('mixamorigSpine1'),
+    PSpine2 = pv('mixamorigSpine2'), PNeck = pv('mixamorigNeck'), PHead = pv('mixamorigHead'),
+    PTop = pv('mixamorigHeadTop_End');
+  var LA = pv('mixamorigLeftArm'), LFA = pv('mixamorigLeftForeArm'), LH = pv('mixamorigLeftHand');
+  var RA = pv('mixamorigRightArm'), RFA = pv('mixamorigRightForeArm'), RH = pv('mixamorigRightHand');
+  var LU = pv('mixamorigLeftUpLeg'), LL = pv('mixamorigLeftLeg'), LF = pv('mixamorigLeftFoot'), LT = pv('mixamorigLeftToeBase');
+  var RU = pv('mixamorigRightUpLeg'), RL = pv('mixamorigRightLeg'), RF = pv('mixamorigRightFoot'), RT = pv('mixamorigRightToeBase');
+
+  var ZR = fem ? 0.66 : 0.64;
+  var UP = new THREE.Vector3(0, 1, 0);
+
+  var MAT = {
+    skin: heroMat(fem ? 0xe4b189 : 0xd7a06b, { r: 0.72, m: 0.02, e: 0.05 }),
+    skin2: heroMat(fem ? 0xd29c74 : 0xc08c58, { r: 0.76, m: 0.02, e: 0.05 }),
+    hair: fem ? heroMat(0x121218, { r: 0.24, m: 0.38, e: 0.02 })
+      : heroMat(0xe6b21c, { r: 0.42, m: 0.14, e: 0.07 }),
+    dobok: heroMat(0xf8f6ee, { r: 0.90, m: 0.0, e: 0.05 }),
+    dobok2: heroMat(0xece9df, { r: 0.92, m: 0.0, e: 0.05 }),
+    black: heroMat(0x1b1a20, { r: 0.52, m: 0.22, e: 0.03 }),
+    red: heroMat(0xc4202a, { r: 0.56, m: 0.06, e: 0.09 }),
+    shoe: heroMat(0xf7f6f2, { r: 0.62, m: 0.02, e: 0.05 }),
+    sole: heroMat(fem ? 0xa9adb6 : 0xb9bcc4, { r: 0.72, m: 0.05, e: 0.03 }),
+    face: heroMat(0xffffff, { r: 0.78, m: 0.0, e: 0.02, map: heroFaceTexture(fem) }),
+    taeguk: heroMat(0xffffff, { r: 0.60, m: 0.02, e: 0.03, map: heroTaegukTexture() }),
+    back: heroMat(0xffffff, { r: 0.90, m: 0.0, e: 0.05, map: heroBackTexture() })
+  };
+
+  function tube(a, b, r1, r2, mat, seg) {
+    var d = new THREE.Vector3().subVectors(b, a), len = d.length();
+    var g = new THREE.CylinderGeometry(r2, r1, len, seg || 16, 1, false);
+    var m = new THREE.Mesh(g, mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(UP, d.normalize());
+    return m;
+  }
+  function ball(p, r, mat, sx, sy, sz, seg) {
+    var g = new THREE.SphereGeometry(r, seg || 18, Math.max(8, Math.round((seg || 18) * 0.66)));
+    var m = new THREE.Mesh(g, mat);
+    m.position.copy(p);
+    m.scale.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
+    return m;
+  }
+  function strip(a, b, w, t, mat, nrm) {
+    var d = new THREE.Vector3().subVectors(b, a), len = d.length();
+    var g = new THREE.BoxGeometry(w, len, t);
+    var m = new THREE.Mesh(g, mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    var up = d.clone().normalize();
+    var n = (nrm || new THREE.Vector3(0, 0, 1)).clone().normalize();
+    var side = new THREE.Vector3().crossVectors(up, n).normalize();
+    var z2 = new THREE.Vector3().crossVectors(side, up).normalize();
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, z2));
+    return m;
+  }
+  function boxAt(p, sx, sy, sz, mat, ry) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+    m.position.copy(p);
+    if (ry) m.rotation.y = ry;
+    return m;
+  }
+
+  var added = 0;
+  function add(boneName, obj) {
+    var bone = B[boneName];
+    if (!bone) return null;
+    model.add(obj);
+    obj.updateMatrixWorld(true);
+    bone.attach(obj);
+    obj.traverse(function (o) {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = false;
+      o.frustumCulled = false;
+      o.userData.baseEmi = (o.material && o.material.emissiveIntensity) || 0;
+      added++;
+    });
+    return obj;
+  }
+
+  /* ---- 몸통 ---- */
+  var PROF = HERO_PROF[fem ? 'female' : 'male'];
+  function rAt(y) {
+    if (y <= PROF[0][0]) return PROF[0][1];
+    for (var i = 1; i < PROF.length; i++) {
+      if (y <= PROF[i][0]) {
+        var a = PROF[i - 1], b = PROF[i];
+        return a[1] + (b[1] - a[1]) * ((y - a[0]) / (b[0] - a[0]));
+      }
+    }
+    return PROF[PROF.length - 1][1];
+  }
+  function lathePiece(y0, y1, mat, seg, phiS, phiL, grow, N) {
+    var pts = [];
+    N = N || 12;
+    for (var k = 0; k <= N; k++) {
+      var y = y0 + (y1 - y0) * k / N;
+      var g = (typeof grow === 'function') ? grow(k / N, y) : (grow || 1);
+      pts.push(new THREE.Vector2(rAt(y) * g, y));
+    }
+    var g = new THREE.LatheGeometry(pts, seg || 24, phiS === undefined ? 0 : phiS, phiL === undefined ? Math.PI * 2 : phiL);
+    var m = new THREE.Mesh(g, mat);
+    m.scale.z = ZR;
+    return m;
+  }
+
+  (function torsoSkinned() {
+    var pts = [], N = 24;
+    for (var k = 0; k <= N; k++) {
+      var yy = 0.900 + (1.503 - 0.900) * k / N;
+      pts.push(new THREE.Vector2(rAt(yy), yy));
+    }
+    var geo = new THREE.LatheGeometry(pts, 30);
+    geo.scale(1, 1, ZR);
+    var anchors = [PHips.y, PSpine.y, PSpine1.y, PSpine2.y];
+    var si = [], sw = [];
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var yv = pos.getY(i), a = 0, b2 = 0, w = 0;
+      if (yv <= anchors[0]) { a = 0; b2 = 0; w = 0; }
+      else if (yv >= anchors[3]) { a = 3; b2 = 3; w = 0; }
+      else {
+        for (var j = 0; j < 3; j++) {
+          if (yv >= anchors[j] && yv <= anchors[j + 1]) {
+            a = j; b2 = j + 1; w = (yv - anchors[j]) / (anchors[j + 1] - anchors[j]);
+            break;
+          }
+        }
+      }
+      si.push(a, b2, 0, 0);
+      sw.push(1 - w, w, 0, 0);
+    }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    var boneArr = [B.mixamorigHips, B.mixamorigSpine, B.mixamorigSpine1, B.mixamorigSpine2];
+    var skel = new THREE.Skeleton(boneArr);
+    var sm = new THREE.SkinnedMesh(geo, MAT.dobok);
+    sm.castShadow = true; sm.receiveShadow = false; sm.frustumCulled = false;
+    sm.userData.baseEmi = MAT.dobok.emissiveIntensity;
+    sm.name = 'heroTorso';
+    model.add(sm);
+    model.updateMatrixWorld(true);
+    sm.bind(skel);
+    added++;
+    /* 골반 바닥 막이 */
+    var capG = new THREE.CircleGeometry(rAt(0.905), 26);
+    var capM2 = new THREE.Mesh(capG, MAT.dobok);
+    capM2.rotation.x = Math.PI / 2;
+    capM2.position.set(0, 0.905, 0);
+    capM2.scale.set(1, ZR, 1);
+    add('mixamorigHips', capM2);
+  })();
+
+  /* 여성 가슴 볼륨 */
+  if (fem) {
+    [-1, 1].forEach(function (sx) {
+      add('mixamorigSpine2', ball(new THREE.Vector3(sx * 0.052, 1.368, 0.050), 0.056, MAT.dobok, 1.05, 0.92, 0.72));
+    });
+    /* 골반 라인 */
+    add('mixamorigHips', ball(new THREE.Vector3(0, 0.985, -0.004), 0.163, MAT.dobok, 1.0, 0.72, ZR));
+  }
+
+  /* ---- 목 ---- */
+  add('mixamorigNeck', tube(new THREE.Vector3(0, PNeck.y - 0.045, PNeck.z + 0.012),
+    new THREE.Vector3(0, PHead.y + 0.020, PHead.z + 0.002), fem ? 0.048 : 0.058, fem ? 0.042 : 0.049, MAT.skin, 14));
+  var nb = new THREE.Mesh(new THREE.TorusGeometry(fem ? 0.058 : 0.066, 0.018, 8, 22), MAT.black);
+  nb.position.set(0, PNeck.y - 0.012, PNeck.z + 0.006);
+  nb.rotation.x = Math.PI / 2; nb.scale.set(1, 1.05, 1);
+  add('mixamorigNeck', nb);
+
+  /* ---- V넥 검은 깃 ---- */
+  var vx = fem ? 0.058 : 0.072;
+  function vLeg(sx) {
+    var p0 = new THREE.Vector3(sx * vx, 1.482, ZR * Math.sqrt(Math.max(0.0004, rAt(1.482) * rAt(1.482) - vx * vx)) + 0.006);
+    var p1 = new THREE.Vector3(sx * vx * 0.50, 1.424, ZR * rAt(1.424) + 0.008);
+    var p2 = new THREE.Vector3(sx * 0.002, 1.372, ZR * rAt(1.372) + 0.009);
+    add('mixamorigSpine2', strip(p0, p1, fem ? 0.036 : 0.042, 0.012, MAT.black, new THREE.Vector3(0, 0, 1)));
+    add('mixamorigSpine2', strip(p1, p2, fem ? 0.034 : 0.040, 0.012, MAT.black, new THREE.Vector3(0, 0, 1)));
+  }
+  vLeg(1); vLeg(-1);
+
+  /* ---- 가슴 오른쪽 태극 (본인 오른쪽 = -X) ---- */
+  var ty = fem ? 1.398 : 1.352, tx = fem ? -0.094 : -0.100;
+  var tr = rAt(ty);
+  var tz = ZR * Math.sqrt(Math.max(0.0001, tr * tr - tx * tx));
+  var tg = new THREE.Mesh(new THREE.CircleGeometry(fem ? 0.040 : 0.045, 28), MAT.taeguk);
+  var tpos = new THREE.Vector3(tx, ty, tz + 0.007);
+  var outward = new THREE.Vector3(tx / (tr * tr), 0, tz / (ZR * ZR * tr * tr)).normalize();
+  tg.position.copy(tpos);
+  tg.lookAt(tpos.clone().add(outward));
+  add('mixamorigSpine2', tg);
+
+  /* ---- 등판 '태 + 발바닥 + 권' ---- */
+  add('mixamorigSpine2', lathePiece(1.306, 1.462, MAT.back, 22, Math.PI - 0.74, 1.48, 1.030, 20));
+
+  /* ---- 옆구리 빨간 한 줄 ---- */
+  function sideLine(sx, y0, y1, boneName, w) {
+    var a = new THREE.Vector3(sx * (rAt(y0) + 0.004), y0, 0.004);
+    var b = new THREE.Vector3(sx * (rAt(y1) + 0.004), y1, -0.004);
+    add(boneName, strip(a, b, w || 0.017, 0.012, MAT.red, new THREE.Vector3(sx, 0, 0)));
+  }
+  sideLine(-1, 0.905, 1.128, 'mixamorigHips');
+  sideLine(1, 0.905, 1.128, 'mixamorigHips');
+  sideLine(-1, 1.110, 1.310, 'mixamorigSpine1');
+  sideLine(1, 1.110, 1.310, 'mixamorigSpine1');
+  sideLine(-1, 1.290, 1.452, 'mixamorigSpine2');
+  sideLine(1, 1.290, 1.452, 'mixamorigSpine2');
+
+  /* ---- 검은 띠 ---- */
+  var beltY = fem ? 1.104 : 1.108;
+  var belt = new THREE.Mesh(new THREE.TorusGeometry(rAt(beltY) + 0.005, fem ? 0.019 : 0.023, 10, 28), MAT.black);
+  belt.position.set(0, beltY, 0.006);
+  belt.rotation.x = Math.PI / 2;
+  belt.scale.set(1, 1, ZR);
+  add('mixamorigSpine', belt);
+  add('mixamorigSpine', boxAt(new THREE.Vector3(0.048, beltY - 0.016, ZR * rAt(beltY) + 0.016), fem ? 0.062 : 0.075, 0.044, 0.032, MAT.black, 0.12));
+  add('mixamorigSpine', strip(new THREE.Vector3(0.040, beltY - 0.024, ZR * rAt(beltY) + 0.014), new THREE.Vector3(0.020, beltY - 0.112, ZR * rAt(beltY) + 0.006), fem ? 0.030 : 0.038, 0.011, MAT.black, new THREE.Vector3(0, 0, 1)));
+  add('mixamorigSpine', strip(new THREE.Vector3(0.060, beltY - 0.028, ZR * rAt(beltY) + 0.010), new THREE.Vector3(0.078, beltY - 0.124, ZR * rAt(beltY) + 0.002), fem ? 0.028 : 0.034, 0.011, MAT.black, new THREE.Vector3(0, 0, 1)));
+
+  /* ---- 팔 ---- */
+  function arm(side) {
+    var isL = side > 0;
+    var A = isL ? LA : RA, FA = isL ? LFA : RFA, Hn = isL ? LH : RH;
+    var armBone = isL ? 'mixamorigLeftArm' : 'mixamorigRightArm';
+    var foreBone = isL ? 'mixamorigLeftForeArm' : 'mixamorigRightForeArm';
+    var handBone = isL ? 'mixamorigLeftHand' : 'mixamorigRightHand';
+    var dirA = new THREE.Vector3().subVectors(FA, A).normalize();
+    var dirF = new THREE.Vector3().subVectors(Hn, FA).normalize();
+    var lenA = new THREE.Vector3().subVectors(FA, A).length();
+    var lenF = new THREE.Vector3().subVectors(Hn, FA).length();
+
+    add(armBone, ball(A, fem ? 0.062 : 0.082, MAT.skin, 1, 1, 1));
+    add(armBone, tube(A.clone().addScaledVector(dirA, lenA * 0.10), A.clone().addScaledVector(dirA, lenA * 0.99),
+      fem ? 0.046 : 0.062, fem ? 0.034 : 0.049, MAT.skin, 16));
+    add(armBone, ball(A.clone().addScaledVector(dirA, lenA * 0.42), fem ? 0.046 : 0.064, MAT.skin, 1, 0.95, 0.92));
+    add(foreBone, ball(FA.clone(), fem ? 0.038 : 0.052, MAT.skin, 1, 1, 1));
+    add(foreBone, tube(FA.clone().addScaledVector(dirF, 0.012), Hn.clone().addScaledVector(dirF, -0.045),
+      fem ? 0.040 : 0.055, fem ? 0.026 : 0.034, MAT.skin, 16));
+    add(foreBone, ball(FA.clone().addScaledVector(dirF, lenF * 0.28), fem ? 0.037 : 0.050, MAT.skin, 1, 1, 0.95));
+
+    /* 손 (주먹) */
+    var fistC = Hn.clone().addScaledVector(dirF, fem ? 0.050 : 0.058);
+    var fg = new THREE.Mesh(new THREE.SphereGeometry(fem ? 0.044 : 0.052, 14, 10), MAT.skin);
+    fg.position.copy(fistC);
+    fg.scale.set(0.72, 0.92, 1.02);
+    fg.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), dirF.clone().normalize()));
+    add(handBone, fg);
+    var th = new THREE.Mesh(new THREE.SphereGeometry(fem ? 0.020 : 0.024, 10, 8), MAT.skin);
+    th.position.copy(fistC).addScaledVector(dirF, -0.012).add(new THREE.Vector3(0, 0, 0.020));
+    th.scale.set(0.9, 1.5, 0.9);
+    add(handBone, th);
+
+    /* 소매 */
+    var up = new THREE.Vector3(0, 1, 0);
+    if (fem) {
+      /* 캡소매: 어깨만 살짝 */
+      add(armBone, tube(A.clone().addScaledVector(dirA, -0.026), A.clone().addScaledVector(dirA, lenA * 0.16), 0.070, 0.064, MAT.dobok, 18));
+      add(armBone, strip(A.clone().addScaledVector(dirA, -0.020).addScaledVector(up, 0.0705), A.clone().addScaledVector(dirA, lenA * 0.16).addScaledVector(up, 0.0642), 0.017, 0.010, MAT.red, up));
+    } else {
+      var s0 = A.clone().addScaledVector(dirA, -0.012);
+      var s1 = A.clone().addScaledVector(dirA, lenA * 0.46);
+      add(armBone, tube(s0, s1, 0.090, 0.081, MAT.dobok, 18));
+      var hem = new THREE.Mesh(new THREE.TorusGeometry(0.0815, 0.008, 6, 20), MAT.dobok2);
+      hem.position.copy(s1);
+      hem.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dirA);
+      add(armBone, hem);
+      add(armBone, strip(s0.clone().addScaledVector(up, 0.0905), s1.clone().addScaledVector(up, 0.0818), 0.020, 0.010, MAT.red, up));
+    }
+  }
+  arm(1); arm(-1);
+
+  /* ---- 다리 ---- */
+  function leg(side) {
+    var isL = side > 0;
+    var U = isL ? LU : RU, K = isL ? LL : RL, F = isL ? LF : RF, T = isL ? LT : RT;
+    var upBone = isL ? 'mixamorigLeftUpLeg' : 'mixamorigRightUpLeg';
+    var loBone = isL ? 'mixamorigLeftLeg' : 'mixamorigRightLeg';
+    var ftBone = isL ? 'mixamorigLeftFoot' : 'mixamorigRightFoot';
+    var toBone = isL ? 'mixamorigLeftToeBase' : 'mixamorigRightToeBase';
+    var dKU = new THREE.Vector3().subVectors(K, U).normalize();
+    var dFK = new THREE.Vector3().subVectors(F, K).normalize();
+
+    if (fem) {
+      /* 타이트 레깅스 핏 */
+      add(upBone, tube(new THREE.Vector3(U.x, U.y + 0.055, U.z), K.clone().addScaledVector(dKU, 0.015), 0.086, 0.064, MAT.dobok, 18));
+      add(upBone, ball(U, 0.086, MAT.dobok, 1, 0.95, 1));
+      add(loBone, ball(K, 0.066, MAT.dobok, 1, 1, 1));
+      add(loBone, tube(K.clone().addScaledVector(dFK, -0.01), F.clone().addScaledVector(dFK, 0.090), 0.070, 0.042, MAT.dobok, 18));
+      add(loBone, ball(K.clone().addScaledVector(dFK, 0.12), 0.062, MAT.dobok, 1, 1.25, 0.95));
+    } else {
+      add(upBone, tube(new THREE.Vector3(U.x, U.y + 0.045, U.z), K.clone().addScaledVector(dKU, 0.03), 0.106, 0.090, MAT.dobok, 20));
+      add(upBone, ball(U, 0.104, MAT.dobok, 1, 0.95, 1));
+      add(loBone, ball(K, 0.091, MAT.dobok, 1, 1, 1));
+      add(loBone, tube(K.clone().addScaledVector(dFK, -0.02), F.clone().addScaledVector(dFK, 0.085), 0.093, 0.068, MAT.dobok, 20));
+    }
+    /* 옆선 빨간 줄 */
+    var ox = isL ? 1 : -1;
+    var w0 = fem ? 0.087 : 0.109, w1 = fem ? 0.067 : 0.096, w2 = fem ? 0.070 : 0.097, w3 = fem ? 0.047 : 0.077;
+    add(upBone, strip(new THREE.Vector3(U.x + ox * w0, U.y + 0.050, U.z), new THREE.Vector3(K.x + ox * w1, K.y + 0.012, K.z), 0.018, 0.010, MAT.red, new THREE.Vector3(ox, 0, 0)));
+    add(loBone, strip(new THREE.Vector3(K.x + ox * w2, K.y - 0.012, K.z), new THREE.Vector3(F.x + ox * w3, F.y + 0.052, F.z), 0.018, 0.010, MAT.red, new THREE.Vector3(ox, 0, 0)));
+
+    /* ---- 흰 신발 ---- */
+    var shoeW = fem ? 0.045 : 0.050;
+    var sh = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), MAT.shoe);
+    sh.position.set(F.x, 0.058, F.z + 0.035);
+    sh.scale.set(shoeW, 0.058, 0.108);
+    add(ftBone, sh);
+    var inst = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), MAT.shoe);
+    inst.position.set(F.x, 0.066, F.z + 0.012);
+    inst.scale.set(0.046, 0.048, 0.058);
+    add(ftBone, inst);
+    var toe = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), MAT.shoe);
+    toe.position.set(F.x, 0.044, F.z + 0.128);
+    toe.scale.set(0.047, 0.042, 0.064);
+    add(toBone, toe);
+    add(ftBone, boxAt(new THREE.Vector3(F.x, 0.008, F.z + 0.020), 0.100, 0.018, 0.215, MAT.sole));
+    add(ftBone, boxAt(new THREE.Vector3(F.x, 0.021, F.z + 0.020), 0.104, 0.010, 0.218, MAT.sole));
+    add(ftBone, boxAt(new THREE.Vector3(F.x, 0.040, F.z + 0.093), 0.092, 0.010, 0.012, MAT.sole));
+    add(ftBone, boxAt(new THREE.Vector3(F.x, 0.062, F.z + 0.030), 0.090, 0.010, 0.013, MAT.sole));
+    if (fem) {
+      /* 운동화 끈 */
+      for (var li = 0; li < 3; li++) {
+        add(ftBone, boxAt(new THREE.Vector3(F.x, 0.070 - li * 0.009, F.z + 0.018 + li * 0.020), 0.062, 0.007, 0.008, MAT.sole));
+      }
+    }
+  }
+  leg(1); leg(-1);
+
+  /* ---- 머리 ---- */
+  var headR = Math.max(0.085, (PTop.y - PHead.y) * (fem ? 0.60 : 0.615));
+  var hc = new THREE.Vector3(0, (PHead.y + PTop.y) * 0.5 + 0.002, PHead.z + 0.006);
+  var hs = new THREE.Vector3(fem ? 0.96 : 0.99, 1.02, 1.0);
+
+  var skull = new THREE.Mesh(new THREE.SphereGeometry(headR, 26, 20), MAT.skin);
+  skull.position.copy(hc); skull.scale.copy(hs);
+  add('mixamorigHead', skull);
+  var jaw = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.78, 20, 14), MAT.skin);
+  jaw.position.set(hc.x, hc.y - headR * 0.40, hc.z - 0.004);
+  jaw.scale.set(fem ? 0.80 : 0.88, fem ? 0.70 : 0.76, 0.94);
+  add('mixamorigHead', jaw);
+
+  var phiLen = 1.72, thetaStart = 1.42, thetaLen = 1.14;
+  var faceM = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.008, 26, 18,
+    Math.PI / 2 - phiLen / 2, phiLen, thetaStart, thetaLen), MAT.face);
+  faceM.position.copy(hc); faceM.scale.copy(hs);
+  add('mixamorigHead', faceM);
+
+  var nose = new THREE.Mesh(new THREE.ConeGeometry(fem ? 0.017 : 0.021, fem ? 0.040 : 0.046, 8), MAT.skin2);
+  nose.position.set(hc.x, hc.y - headR * 0.30, hc.z + headR * 0.93);
+  nose.rotation.x = Math.PI * 0.56;
+  add('mixamorigHead', nose);
+
+  [-1, 1].forEach(function (sx) {
+    var ear = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), MAT.skin);
+    ear.position.set(sx * headR * 0.98, hc.y - headR * 0.06, hc.z - headR * 0.12);
+    ear.scale.set(0.55, 1.0, 0.78);
+    add('mixamorigHead', ear);
+  });
+
+  if (fem) {
+    /* ---- 검은 단발 ---- */
+    var backHair = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.06, 20, 16), MAT.hair);
+    backHair.position.set(hc.x, hc.y + headR * 0.04, hc.z - headR * 0.26);
+    backHair.scale.set(0.98, 1.05, 0.86);
+    add('mixamorigHead', backHair);
+    /* 뒷머리(목까지) */
+    var bob = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.98, 18, 14), MAT.hair);
+    bob.position.set(hc.x, hc.y - headR * 0.52, hc.z - headR * 0.42);
+    bob.scale.set(0.92, 0.95, 0.70);
+    add('mixamorigHead', bob);
+    /* 정수리 덮개 */
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.05, 22, 16, 0, Math.PI * 2, 0, 0.92), MAT.hair);
+    cap.position.copy(hc); cap.scale.copy(hs);
+    add('mixamorigHead', cap);
+    /* 앞머리 (이마 덮는 단발 앞머리) */
+    var bang = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.045, 22, 16,
+      Math.PI / 2 - 0.80, 1.60, 0.80, 0.40), MAT.hair);
+    bang.position.copy(hc); bang.scale.copy(hs);
+    add('mixamorigHead', bang);
+    /* 앞머리 끝 다발 */
+    for (var bi = 0; bi < 5; bi++) {
+      var t2 = (bi - 2) * 0.30;
+      var bx2 = hc.x + t2 * headR * 1.15;
+      var bz2 = hc.z + headR * 0.86 * Math.cos(t2 * 0.55);
+      var by2 = hc.y + headR * 0.18;
+      var d2 = new THREE.Vector3(t2 * 0.55, -1.0, 0.42).normalize();
+      var m2 = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.075, 6, 1, false), MAT.hair);
+      m2.position.set(bx2, by2, bz2);
+      m2.quaternion.setFromUnitVectors(UP, d2);
+      add('mixamorigHead', m2);
+    }
+    /* 옆머리 */
+    [-1, 1].forEach(function (sx) {
+      var side = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.50, 14, 12), MAT.hair);
+      side.position.set(sx * headR * 0.84, hc.y - headR * 0.20, hc.z - headR * 0.16);
+      side.scale.set(0.55, 1.25, 0.88);
+      add('mixamorigHead', side);
+    });
+  } else {
+    /* ---- 금발 뾰족머리 ---- */
+    var backHairM = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.03, 20, 16), MAT.hair);
+    backHairM.position.set(hc.x, hc.y + headR * 0.10, hc.z - headR * 0.30);
+    backHairM.scale.set(0.94, 0.92, 0.80);
+    add('mixamorigHead', backHairM);
+    var capM = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.045, 22, 16, 0, Math.PI * 2, 0, 0.98), MAT.hair);
+    capM.position.copy(hc); capM.scale.copy(hs);
+    add('mixamorigHead', capM);
+    var capB = new THREE.Mesh(new THREE.SphereGeometry(headR * 1.042, 22, 16, Math.PI * 0.86, Math.PI * 1.28, 0, 1.90), MAT.hair);
+    [-1, 1].forEach(function (sx) {
+      var tmp = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.52, 12, 10), MAT.hair);
+      tmp.position.set(sx * headR * 0.86, hc.y + headR * 0.02, hc.z - headR * 0.10);
+      tmp.scale.set(0.52, 1.05, 0.95);
+      add('mixamorigHead', tmp);
+    });
+    capB.position.copy(hc); capB.scale.copy(hs);
+    add('mixamorigHead', capB);
+
+    var spikes = [
+      [0.00, 0.30, 0.150, 0.050, -0.55, 0.00],
+      [0.55, 0.34, 0.140, 0.046, -0.50, 0.22],
+      [-0.55, 0.34, 0.140, 0.046, -0.50, -0.22],
+      [1.05, 0.44, 0.130, 0.044, -0.42, 0.40],
+      [-1.05, 0.44, 0.130, 0.044, -0.42, -0.40],
+      [0.28, 0.66, 0.145, 0.048, -0.30, 0.16],
+      [-0.28, 0.66, 0.145, 0.048, -0.30, -0.16],
+      [0.85, 0.78, 0.125, 0.042, -0.18, 0.34],
+      [-0.85, 0.78, 0.125, 0.042, -0.18, -0.34],
+      [Math.PI - 0.35, 0.42, 0.140, 0.046, 0.55, 0.10],
+      [Math.PI + 0.35, 0.42, 0.140, 0.046, 0.55, -0.10],
+      [Math.PI, 0.30, 0.135, 0.046, 0.62, 0.00],
+      [Math.PI - 0.75, 0.66, 0.120, 0.042, 0.34, 0.26],
+      [Math.PI + 0.75, 0.66, 0.120, 0.042, 0.34, -0.26],
+      [0.00, 0.86, 0.115, 0.040, -0.85, 0.00],
+      [0.42, 0.95, 0.105, 0.038, -0.75, 0.30],
+      [-0.42, 0.95, 0.105, 0.038, -0.75, -0.30]
+    ];
+    for (var si = 0; si < spikes.length; si++) {
+      var sp = spikes[si];
+      var th = sp[1], phi = sp[0];
+      var nx = -Math.cos(phi) * Math.sin(th);
+      var ny = Math.cos(th);
+      var nz = Math.sin(phi) * Math.sin(th);
+      var base = new THREE.Vector3(hc.x + nx * headR * 0.98 * hs.x, hc.y + ny * headR * 0.98 * hs.y, hc.z + nz * headR * 0.98 * hs.z);
+      var dir = new THREE.Vector3(nx * (1 + sp[5]), ny, nz + sp[4]).normalize();
+      var m = new THREE.Mesh(new THREE.ConeGeometry(sp[3], sp[2], 7, 1, false), MAT.hair);
+      m.position.copy(base).addScaledVector(dir, sp[2] * 0.42);
+      m.quaternion.setFromUnitVectors(UP, dir);
+      add('mixamorigHead', m);
+    }
+    var fringe = [
+      [0.20, 0.060, 0.030],
+      [-0.20, 0.060, 0.030],
+      [0.00, 0.075, 0.032]
+    ];
+    for (var fi = 0; fi < fringe.length; fi++) {
+      var f = fringe[fi];
+      var bx = hc.x + f[0] * headR * 1.2;
+      var by = hc.y + headR * 0.62;
+      var bz = hc.z + headR * 0.62;
+      var d3 = new THREE.Vector3(f[0] * 1.6, 1.15, 1.35).normalize();
+      var m3 = new THREE.Mesh(new THREE.ConeGeometry(f[2], f[1], 7, 1, false), MAT.hair);
+      m3.position.set(bx, by, bz);
+      m3.quaternion.setFromUnitVectors(UP, d3);
+      add('mixamorigHead', m3);
+    }
+  }
+
+  model.userData.heroSkin = added;
+  return added;
+}
+
 /* ---------- 캐릭터 생성 ---------- */
-function makeCharacter(isPlayer, hp, variant) {
+function makeCharacter(isPlayer, hp, variant, femOverride) {
   variant = variant || (isPlayer ? 'player' : 'enemy');
+  var isHero = isPlayer && variant === 'player';
+  var fem = femOverride === undefined ? (HERO_GENDER === 'female') : !!femOverride;
   var PAL = {
     player: { body: 0xf6f1e6, emi: 0x3a2c0e, emiI: 0.16, aura: 0xd9a441 },
     enemy: { body: 0x1a1c24, emi: 0x3a0c10, emiI: 0.22, aura: 0xc02a30 },
@@ -6254,7 +7233,9 @@ function makeCharacter(isPlayer, hp, variant) {
       o.userData.baseEmi = mat.emissiveIntensity;
     }
   });
+  if (isHero) buildHeroSkin(m, fem);
   var f = new Fighter(m, isPlayer, hp);
+  f.fem = isHero ? fem : false;
   if (variant === 'boss') { f.model.scale.setScalar(1.06); }
   /* 발밑 오라 링 (진영 표시) */
   var auraCol = new THREE.Color(pal.aura).convertSRGBToLinear();
@@ -6272,6 +7253,8 @@ function makeCharacter(isPlayer, hp, variant) {
   f.actions.round = f.mixer.clipAction(builtClips.round);
   f.actions.flying = f.mixer.clipAction(builtClips.flying);
   f.actions.combo = f.mixer.clipAction(builtClips.combo);
+  f.actions.punchL = f.mixer.clipAction(builtClips.punchL || builtClips.combo);
+  f.actions.punchR = f.mixer.clipAction(builtClips.punchR || builtClips.combo);
   f.actions.block = f.mixer.clipAction(builtClips.block);
   f.actions.hurt = f.mixer.clipAction(builtClips.hurt);
   f.actions.ko = f.mixer.clipAction(builtClips.ko);
@@ -6399,7 +7382,8 @@ function resolveHit(attacker, move, isCombo) {
   var p = hitPoint(attacker, target);
   var power = isCombo ? 0.8 : (move.dmg >= 15 ? 1.35 : move.dmg >= 10 ? 1.1 : 0.9);
   burst(p, power, move.kind === 'punch' ? 0xffd9a0 : 0xffe0a0);
-  sfxHit(power, move.kind);
+  if (attacker === player) sfxHit(power, move.kind);
+  else sfxHurt(Math.min(1.1, power + 0.1));
   G.hitstop = Math.max(G.hitstop, isCombo ? 0.045 : (move.dmg >= 15 ? 0.075 : 0.055));
   G.shake = Math.max(G.shake, isCombo ? 0.16 : (move.dmg >= 15 ? 0.55 : 0.3));
   G.dmgDealt += dmg;
@@ -6524,14 +7508,31 @@ function pressAct(act, down) {
       }
       return;
     }
+    if (act !== 'punch' && act !== 'kick' && act !== 'narae' && act !== 'slam') return;
     var mv = MOVES[act];
-    if (mv && act === 'slam' && MSK.slamCd > 0) { toast('내려찍기 준비 중', '#c9b0ff'); return; }
-    if (mv && player.startAttack(act)) {
-      if (act === 'slam') MSK.slamCd = 3.5;
+    if (!mv) return;
+    if (act === 'narae' && (MSK.cdAtk.narae || 0) > 0) { toast('나래차기 준비 중', '#9fd9ff'); return; }
+    if (act === 'slam' && MSK.slamCd > 0) { toast('내려찍기 준비 중', '#c9b0ff'); return; }
+    if (act === 'punch') {
+      PUNCH_ALT = !PUNCH_ALT;
+      mv = Object.assign({}, MOVES.punch, { clip: PUNCH_ALT ? 'punchR' : 'punchL', fist: PUNCH_ALT ? 'R' : 'L' });
+      if (player.canAct()) {
+        player.x = clamp(player.x + player.facing * 0.11, -3.5, 3.5);
+        player.group.position.x = player.x;
+      }
+    }
+    if (player.startAttack(act, mv)) {
+      if (act === 'narae') MSK.cdAtk.narae = 2.8;
       if (mv.fx === 'slam') sfxSlamAir();
       else sfxWhoosh(mv.high, mv.fx);
-      sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
-      if (mv.kind === 'kick') swoosh(new THREE.Vector3(player.x, 0, 0), player.facing, mv.high);
+      if (act === 'punch') {
+        punchFx(player, mv.fist);
+        sfxWhoosh(false, 'punch');
+        sayLine('attack');
+      } else {
+        sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
+        if (mv.kind === 'kick') swoosh(new THREE.Vector3(player.x, 0, 0), player.facing, mv.high);
+      }
     }
   }
 }
@@ -6567,9 +7568,9 @@ window.addEventListener('keydown', function (e) {
   if (k === 'arrowleft' || k === 'a') pressAct('left', true);
   if (k === 'arrowright' || k === 'd') pressAct('right', true);
   if (k === 'arrowdown' || k === 's') pressAct('block', true);
-  if (k === 'j' || k === '1') pressAct('front', true);
-  if (k === 'k' || k === '2') pressAct('round', true);
-  if (k === 'l' || k === '3') pressAct('flying', true);
+  if (k === 'j' || k === '1') pressAct('punch', true);
+  if (k === 'k' || k === '2') pressAct('kick', true);
+  if (k === 'l' || k === '3') pressAct('narae', true);
   if (k === 'h' || k === ';') pressAct('slam', true);
   if (k === 'u' || k === '4') pressAct('combo', true);
   if (k === 'z') pressAct('giant', true);
@@ -6589,7 +7590,14 @@ window.addEventListener('keyup', function (e) {
 /* ---------- 카메라 ---------- */
 var camTarget = new THREE.Vector3(0, 1.02, 0);
 var camPos = new THREE.Vector3(0, 2.4, 9);
+var SHOW = null;   /* 캐릭터 확인용 고정 카메라(테스트 훅) */
 function updateCamera(dt) {
+  if (SHOW && player && player.group) {
+    var spx = player.x, spz = player.z;
+    camera.position.set(spx + Math.sin(SHOW.a) * SHOW.d, SHOW.y, spz + Math.cos(SHOW.a) * SHOW.d);
+    camera.lookAt(spx, SHOW.t, spz);
+    return;
+  }
   var px = player ? player.x : -1.2, ex = enemy ? enemy.x : 1.2;
   var mid = (px + ex) / 2;
   var span = Math.abs(px - ex);
@@ -6637,6 +7645,7 @@ function loop(now) {
   var frozen = false;
   if (G.hitstop > 0) { G.hitstop -= dt; frozen = true; }
   if (MSK.slamCd > 0) MSK.slamCd = Math.max(0, MSK.slamCd - dt);
+  if (MSK.cdAtk.narae > 0) MSK.cdAtk.narae = Math.max(0, MSK.cdAtk.narae - dt);
 
   if (G.running && !G.paused && !frozen) {
     var ts = G.slow > 0 ? 0.32 : 1;
@@ -6745,6 +7754,12 @@ function handlePending(f, dt) {
     else if (a.mv.fx === 'wind') kickWindFx({ x: f.x, z: 0, faceY: fa, giantT: 0 });
     else if (a.mv.fx === 'spin') kickSpinFx({ x: f.x, z: 0, giantT: 0 }, a.mv.range);
     else if (a.mv.kind === 'kick') swoosh(new THREE.Vector3(f.x, 0, 0), f.facing, a.mv.high);
+  }
+  if (f.pendingHit2) {
+    var t2 = f.pendingHit2; f.pendingHit2 = null;
+    var mv2 = { kind: 'kick', dmg: t2.mv.twinDmg || 12, range: (t2.mv.range || 2.2) + 0.12, hitstun: 0.5, kb: 0.5, push: 1.9, high: true, fx: 'spin' };
+    resolveHit(f, mv2, false);
+    kickTwinFx(f);
   }
   if (f.pendingComboHit) {
     var n = f.pendingComboHit; f.pendingComboHit = null;
@@ -6899,6 +7914,12 @@ var MMOVES = {
   flying: { clip: 'flying', speed: 1.05, impact: 0.28, total: 0.66, dmg: 22, range: 2.85, arc: Math.PI * 0.95, kind: 'kick', kb: 0, hitstun: 0.60, ki: 6, high: true, knock: 8.2, leap: 3.2, fx: 'dash' },
   /* 내려찍기: 높이 뜨었다 발뒤꿈치로 내리꿧는 지진 강타 + 기절 */
   slam: { clip: 'flying', speed: 0.86, impact: 0.62, total: 0.80, dmg: 30, range: 3.15, arc: Math.PI * 2, kind: 'kick', kb: 0, hitstun: 0.9, ki: 9, high: true, knock: 5.4, slam: true, peak: 2.1, up: 0.32, down: 0.30, stun: 1.0, fx: 'slam' },
+  /* 정권: 사방 난전용 연타 주먹 */
+  punch: { clip: 'punchL', speed: 1.40, impact: 0.10, total: 0.28, dmg: 9, range: 2.05, arc: Math.PI * 0.62, kind: 'punch', kb: 0, hitstun: 0.26, ki: 12, knock: 3.0, fx: 'jab' },
+  /* 발차기: 회오리 돌려차기 */
+  kick: { clip: 'round', speed: 1.30, impact: 0.31, total: 0.84, dmg: 18, range: 2.65, arc: Math.PI * 2, kind: 'kick', kb: 0, hitstun: 0.54, ki: 7, high: true, knock: 6.8, spin: true, fx: 'spin' },
+  /* 나래차기: 돌진 2연타 */
+  narae: { clip: 'flying', speed: 1.06, impact: 0.25, total: 1.02, dmg: 12, range: 3.00, arc: Math.PI * 0.95, kind: 'kick', kb: 0, hitstun: 0.46, ki: 6, high: true, knock: 5.6, leap: 3.2, fx: 'dash', twin: true, twinAt: 0.50, twinDmg: 14 },
   combo: { clip: 'combo', speed: 1.70, impact: 999, total: 1.72, dmg: 0, range: 3.15, arc: Math.PI * 2, kind: 'punch', combo: true }
 };
 
@@ -6910,6 +7931,7 @@ var SKILLDEF = {
 };
 var MSK = {
   cd: { giant: 0, bomb: 0, invincible: 0 },
+  cdAtk: { narae: 0 },
   bombs: [], shield: null, shieldCore: null, shieldRing: null,
   bombGeo: null, uiT: 0, dashT: 0, slamCd: 0
 };
@@ -7041,13 +8063,13 @@ function useSkill(key) {
 function updateSkillUi(force) {
   var p = player; if (!p) return;
   var now = performance.now();
-  var slamBtns = document.querySelectorAll('.btn.atk[data-act="slam"]');
+  var slamBtns = document.querySelectorAll('.btn.atk[data-act="slam"],.btn.atk[data-act="narae"]');
   if (!force && now - MSK.uiT < 80) return;
   MSK.uiT = now;
   /* 내려찍기 쿨타임 */
   for (var s = 0; s < slamBtns.length; s++) {
     var sb = slamBtns[s];
-    var scd = MSK.slamCd || 0;
+    var scd = sb.dataset.act === 'narae' ? (MSK.cdAtk.narae || 0) : (MSK.slamCd || 0);
     sb.classList.toggle('cooling', scd > 0);
     var st2 = sb.querySelector('.cdTxt');
     if (st2) st2.textContent = scd > 0 ? (scd >= 10 ? String(Math.ceil(scd)) : (Math.ceil(scd * 10) / 10).toFixed(1)) : '';
@@ -7272,7 +8294,7 @@ function startMusou() {
   MA.lastHits = 0; MA.maxHits = 0;
   MABUF.key = null; MABUF.t = 0;
   /* 스킬 초기화 */
-  MSK.cd.giant = 0; MSK.cd.bomb = 0; MSK.cd.invincible = 0;
+  MSK.cd.giant = 0; MSK.cd.bomb = 0; MSK.cd.invincible = 0; MSK.cdAtk.narae = 0;
   MSK.shield = null; MSK.shieldCore = null; MSK.shieldRing = null;
   MSK.dashT = 0; MSK.uiT = 0; MSK.slamCd = 0;
   clearBombs();
@@ -7519,15 +8541,22 @@ function musouAttack(key) {
   var mv = MMOVES[key];
   if (!mv) return;
   if (key === 'slam' && MSK.slamCd > 0) { toast('내려찍기 준비 중', '#c9b0ff'); return; }
+  if (key === 'narae' && (MSK.cdAtk.narae || 0) > 0) { toast('나래차기 준비 중', '#9fd9ff'); return; }
   if (!p.canAct()) { MABUF.key = key; MABUF.t = 0.45; return; }
   if (p.canAct()) {
     musouAim();
+    if (key === 'punch') {
+      PUNCH_ALT = !PUNCH_ALT;
+      mv = Object.assign({}, MMOVES.punch, { clip: PUNCH_ALT ? 'punchR' : 'punchL', fist: PUNCH_ALT ? 'R' : 'L' });
+    }
     if (p.startAttack(key, mv)) {
-      if (key === 'slam') MSK.slamCd = 3.5;
+      if (key === 'narae') MSK.cdAtk.narae = 2.8;
       if (mv.fx === 'slam') sfxSlamAir();
       else sfxWhoosh(mv.high, mv.fx);
-      sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
+      if (key === 'punch') { punchFx(p, mv.fist); sfxWhoosh(false, 'punch'); }
+      else { sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow'); }
       if (mv.spin) groundRing(p.x, p.z, 1.0, 2.4, 0xff8a40, 0.34, 0.7);
+      if (key === 'narae') groundRing(p.x, p.z, 0.9, 2.6, 0x8fe4ff, 0.30, 0.6);
     }
   }
 }
@@ -7694,7 +8723,7 @@ function musouEnemyStrike(f, mv) {
   if (res === 'none') return;
   var hp = new THREE.Vector3((p.x + f.x) / 2, 1.2, (p.z + f.z) / 2);
   burst(hp, 0.9, 0xffb0a0);
-  sfxHit(0.7, 'kick');
+  sfxHurt(0.8);
   floatDamage(hp, '-' + Math.round(mv.dmg), 'block');
   G.shake = Math.max(G.shake, 0.34);
   G.hitstop = Math.max(G.hitstop, 0.035);
@@ -7885,6 +8914,11 @@ function updateMusou(sdt, rawDt) {
     else if (p.canAct() && !G.over) { var bk = MABUF.key; MABUF.key = null; musouAttack(bk); }
   }
   if (p.pendingHit) { var pa = p.pendingHit; p.pendingHit = null; musouPlayerImpact(pa); }
+  if (p.pendingHit2) {
+    var pt2 = p.pendingHit2; p.pendingHit2 = null;
+    musouPlayerImpact({ mv: { kind: 'kick', dmg: pt2.mv.twinDmg || 13, range: (pt2.mv.range || 2.6) + 0.1, arc: pt2.mv.arc || Math.PI, knock: 6.4, hitstun: 0.5, fx: 'spin', high: true, ki: 4 } });
+    kickTwinFx(p);
+  }
   if (p.pendingComboHit) { var pn = p.pendingComboHit; p.pendingComboHit = null; musouComboPulse(pn); }
 
   /* 적 */
@@ -7992,6 +9026,23 @@ function setModePick(m) {
   $('hintMusou').style.display = m === 'duel' ? 'none' : '';
   $('btnStart').textContent = m === 'duel' ? '수련 시작' : '난전 시작';
 }
+/* ---------- 주인공 성별 선택 ---------- */
+function setHeroGender(g, opt) {
+  opt = opt || {};
+  HERO_GENDER = g === 'female' ? 'female' : 'male';
+  save.gender = HERO_GENDER;
+  persist();
+  VOICE.fem = HERO_GENDER === 'female';
+  var m = $('sexMale'), f = $('sexFemale');
+  if (m) m.classList.toggle('sel', HERO_GENDER === 'male');
+  if (f) f.classList.toggle('sel', HERO_GENDER === 'female');
+  /* 타이틀 화면 캐릭터를 바로 바꿔 보여 준다 */
+  if (!opt.silent && G.screen === 'title') showTitle();
+  return HERO_GENDER;
+}
+$('sexMale').addEventListener('click', function () { audioInit(); setHeroGender('male'); });
+$('sexFemale').addEventListener('click', function () { audioInit(); setHeroGender('female'); });
+setHeroGender(HERO_GENDER, { silent: true });
 $('modeDuel').addEventListener('click', function () { audioInit(); setModePick('duel'); });
 $('modeMusou').addEventListener('click', function () { audioInit(); setModePick('musou'); });
 $('mBtnRetry').addEventListener('click', function () { $('ovMusou').classList.remove('on'); startMusou(); });
@@ -8149,6 +9200,61 @@ TK.hitNow = function (dmg) {
 TK.face = function () {
   var p = player, e = enemy;
   if (p) p.x = e.x - 1.3, p.group.position.x = p.x;
+};
+TK.showcase = function (deg, opt) {
+  opt = opt || {};
+  if (opt.gender && opt.gender !== HERO_GENDER) setHeroGender(opt.gender, { silent: true });
+  if (!player) showTitle();
+  if (opt.clean !== false) {
+    var ovs = document.querySelectorAll('.ov');
+    for (var i = 0; i < ovs.length; i++) ovs[i].classList.remove('on');
+    ['hud', 'stick', 'pauseBtn', 'mhud', 'skills', 'skillBar', 'comboLayer'].forEach(function (id) {
+      var el = $(id); if (el) el.style.display = 'none';
+    });
+    if (!TK._showLight) {
+      var g = new THREE.Group();
+      var d1 = new THREE.DirectionalLight(0xfff4e2, 2.1); d1.position.set(2.4, 3.2, 3.6); g.add(d1);
+      var d2 = new THREE.DirectionalLight(0x9fc4ff, 1.0); d2.position.set(-3.0, 2.0, -2.2); g.add(d2);
+      var amb = new THREE.AmbientLight(0xffffff, 0.55); g.add(amb);
+      scene.add(g); TK._showLight = g;
+    }
+  }
+  SHOW = { a: (deg || 0) * Math.PI / 180, d: opt.dist || 2.6, y: opt.y || 1.15, t: opt.target || 1.0 };
+  if (player) {
+    player.group.rotation.y = 0;
+    player.x = 0; player.z = 0;
+    player.group.position.set(0, 0, 0);
+  }
+  if (enemy) enemy.group.visible = !!(opt.showEnemy);
+  if (opt.pose) TK.pose(opt.pose, opt.t === undefined ? 0.6 : opt.t);
+  return { gender: HERO_GENDER, parts: player && player.model.userData.heroSkin };
+};
+TK.bones = function () {
+  if (!player) return null;
+  var m = player.model;
+  m.updateMatrixWorld(true);
+  var inv = new THREE.Matrix4().copy(m.matrixWorld).invert();
+  var out = {};
+  m.traverse(function (o) {
+    if (!o.isBone) return;
+    var w = new THREE.Vector3(); o.getWorldPosition(w);
+    w.applyMatrix4(inv);
+    out[o.name] = [+w.x.toFixed(4), +w.y.toFixed(4), +w.z.toFixed(4)];
+  });
+  var geo = null;
+  m.traverse(function (o) { if (o.isSkinnedMesh && !geo) geo = o.geometry; });
+  if (geo) {
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    var gb = geo.boundingBox;
+    out.__geo = { min: [gb.min.x, gb.min.y, gb.min.z].map(function (v) { return +v.toFixed(3); }), max: [gb.max.x, gb.max.y, gb.max.z].map(function (v) { return +v.toFixed(3); }) };
+  }
+  return out;
+};
+TK.skin = function () {
+  if (!player) return null;
+  var n = 0, names = [];
+  player.model.traverse(function (o) { if (o.isMesh && o.visible) { n++; if (o.name) names.push(o.name); } });
+  return { visibleMeshes: n, names: names.slice(0, 80), scale: player.model.scale.x };
 };
 
 })();

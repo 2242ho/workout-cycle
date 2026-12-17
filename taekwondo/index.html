@@ -9203,8 +9203,10 @@ TK.face = function () {
 };
 TK.showcase = function (deg, opt) {
   opt = opt || {};
-  if (opt.gender && opt.gender !== HERO_GENDER) setHeroGender(opt.gender, { silent: true });
-  if (!player) showTitle();
+  var changed = opt.gender && opt.gender !== HERO_GENDER;
+  if (changed) setHeroGender(opt.gender, { silent: true });
+  if (changed || !player) showTitle();
+  G.paused = false;
   if (opt.clean !== false) {
     var ovs = document.querySelectorAll('.ov');
     for (var i = 0; i < ovs.length; i++) ovs[i].classList.remove('on');

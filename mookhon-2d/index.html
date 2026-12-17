@@ -192,7 +192,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #helpModal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:40;
   background:radial-gradient(120% 120% at 50% 0%,rgba(40,10,12,.55),rgba(3,4,7,.9));pointer-events:auto;}
 #helpModal.on{display:flex;}
-.helpPanel{position:relative;width:798px;height:354px;border-radius:12px;overflow:hidden;
+.helpPanel{position:relative;width:798px;height:372px;border-radius:12px;overflow:hidden;
   background:linear-gradient(160deg,#15171f 0%,#0b0c12 55%,#131017 100%);
   border:1px solid rgba(231,197,106,.45);box-shadow:0 18px 50px rgba(0,0,0,.75),inset 0 0 60px rgba(120,20,20,.18);
   display:flex;flex-direction:column;}
@@ -214,7 +214,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 .mv .nm{font-size:10px;font-weight:800;color:#fff2dc;white-space:nowrap;}
 .mv .nm em{font-style:normal;font-size:8.5px;font-weight:600;color:rgba(255,230,190,.55);margin-left:4px;}
 .mv .ds{font-size:8px;color:rgba(242,236,224,.55);margin-left:auto;text-align:right;line-height:1.2;max-width:140px;}
-.mv.grab{border-bottom-color:rgba(140,240,180,.2);display:block;padding:2px 2px 3px;}
+.mv.grab{border-bottom-color:rgba(140,240,180,.2);display:block;padding:1px 2px 2px;}
 .mv.grab .cmds{display:inline-flex;align-items:center;gap:2px;margin-right:5px;}
 .mv.grab .nm{color:#b9ffd4;display:inline;}
 .mv.grab .ds{display:block;text-align:left;max-width:none;margin:1px 0 0 0;font-size:7.8px;color:rgba(242,236,224,.5);}
@@ -343,10 +343,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
           <div class="mv"><span class="cmds"><i>10단</i></span><span class="nm">10단 콤보 <em>기 60</em></span><span class="ds">무쌍난무 필살기</span></div>
           <div class="hcTitle" style="margin-top:8px">잡기 (Grab)</div>
           <div class="mv grab"><span class="cmds"><i>잡기</i></span><span class="nm">잡기</span><span class="ds">붙은 적을 붙잡는다</span></div>
-          <div class="mv grab"><span class="cmds"><i>잡기</i><u>→</u><i>정권</i> / <i>잡기</i></span><span class="nm">잡아서 던지기</span><span class="ds">적을 빙글 돌려 휙! 날아간 적이 다른 적과 부딪혀 도미노 광역 피해</span></div>
-          <div class="mv grab"><span class="cmds"><i>잡기</i><u>→</u><i>발차기</i>·<i>나래차기</i></span><span class="nm">공중 파일드라이버</span><span class="ds">거꾸로 붙잡고 도약 회전 → 콰광! 지진 충격파 + 기절</span></div>
-          <div class="mv grab"><span class="cmds"><i>걷기</i>/<i>잡기</i></span><span class="nm">무기 줍기</span><span class="ds">적이 떨어뜨린 지역 무기(고등어·주걱·호두틀…)를 지나가면 자동 습득, 정권 5회 휘두르기</span></div>
-          <div class="skRow" style="border:0;padding:3px 2px"><b style="width:auto;color:#9fe8b8">잡은 상태</b><s>정권/잡기 = 던지기 · 발차기/나래차기 = 파일드라이버 · 2.6초 뒤 자동 해제</s></div>
+          <div class="mv grab"><span class="cmds"><i>잡기</i><u>→</u><i>정권</i> / <i>잡기</i></span><span class="nm">잡아서 던지기</span><span class="ds">적을 돌려 휙! 날아간 적이 다른 적과 부딪혀 도미노 피해 · 2.6초 뒤 자동 해제</span></div>
+          <div class="mv grab"><span class="cmds"><i>잡기</i><u>→</u><i>발차기</i>·<i>나래차기</i></span><span class="nm">공중 파일드라이버</span><span class="ds">도약 회전 → 콰광! 지진 충격파 + 주변 적 기절</span></div>
+          <div class="mv grab"><span class="cmds"><i>걷기</i>/<i>잡기</i></span><span class="nm">무기 줍기</span><span class="ds">떨어진 지역 무기를 지나가면 자동 습득 · 정권으로 5회 휘두르기</span></div>
         </div>
         <div class="helpCol">
           <div class="hcTitle">커맨드 연계기 6종</div>
@@ -4052,14 +4051,14 @@ function drawEnding(g, t) {
     g.fillText('복수 완료', W / 2, 92 + 4 * step + 32);
     g.font = '700 11px "Malgun Gothic",sans-serif';
     g.fillStyle = 'rgba(242,236,224,.7)';
-    g.fillText('명단에 남은 이름은 없다 — 해결사는 다시 이름을 감춘다', W / 2, 92 + 4 * step + 62);
+    g.fillText('명단에 남은 이름은 없다 — 해결사는 다시 이름을 감춘다', W / 2, 92 + 4 * step + 56);
     g.globalAlpha = 1;
   }
   g.restore();
   if (s > 0) {
     g.save(); g.globalAlpha = .55 + Math.sin(t * 3) * .25;
     g.font = '800 10px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffe6b0';
-    g.fillText('화면을 누르면 타이틀로 돌아갑니다', W / 2, H - 18);
+    g.fillText('화면을 누르면 타이틀로 돌아갑니다', W / 2, H - 8);
     g.restore();
   }
 }

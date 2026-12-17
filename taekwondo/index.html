@@ -5575,7 +5575,7 @@ function voxSynth(kind) {
 function sayLine(kind) {
   if (muted) return null;
   var now = performance.now();
-  var gap = kind === 'hurt' ? 320 : (kind === 'skill' || kind === 'combo') ? 260 : 210;
+  var gap = kind === 'hurt' ? 330 : (kind === 'skill' || kind === 'combo') ? 300 : 320;
   if (now - VOICE.lastT < gap) return null;
   VOICE.lastT = now;
   var text = pickVoxLine(kind);

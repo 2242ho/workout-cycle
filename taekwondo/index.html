@@ -265,6 +265,7 @@ window.addEventListener("unhandledrejection", function(e){
     .btn.skill{width:58px;height:58px}
     .atkGrid{grid-template-columns:repeat(4,68px);grid-auto-rows:68px;gap:10px}
     #pad .side.right{flex-direction:row;align-items:flex-end;gap:12px}
+    #skillWrap{flex-direction:column;align-items:center;gap:6px}
     #kiWrap{width:292px}
     #comboWrap{right:auto;left:50%;transform:translateX(-50%) translateY(6px);text-align:center}
     #comboWrap.on{transform:translateX(-50%) translateY(0)}
@@ -5923,7 +5924,7 @@ function trimClip(clip, t0, t1) {
 var MOVES = {
   front: { clip: 'front', speed: 1.62, impact: 0.28, total: 0.52, dmg: 7, range: 1.55, kind: 'kick', kb: 0.10, hitstun: 0.34, ki: 13, high: false, fx: 'wind' },
   round: { clip: 'round', speed: 1.25, impact: 0.36, total: 0.80, dmg: 12, range: 1.85, kind: 'kick', kb: 0.28, hitstun: 0.44, ki: 15, high: true, spin: true, fx: 'spin' },
-  flying: { clip: 'flying', speed: 1.15, impact: 0.34, total: 0.64, dmg: 16, range: 2.45, kind: 'kick', kb: 0.55, hitstun: 0.55, ki: 20, high: true, leap: 1.9, fx: 'dash' },
+  flying: { clip: 'flying', speed: 1.15, impact: 0.34, total: 0.64, dmg: 16, range: 2.45, kind: 'kick', kb: 0.55, hitstun: 0.55, ki: 20, high: true, leap: 1.55, fx: 'dash' },
   slam: { clip: 'flying', speed: 0.92, impact: 0.58, total: 0.78, dmg: 15, range: 1.85, kind: 'kick', kb: 0.5, hitstun: 0.8, ki: 18, high: true, slam: true, peak: 1.55, up: 0.30, down: 0.28, stun: 0.95, fx: 'slam' },
   combo: { clip: 'combo', speed: 1.7, impact: 999, total: 1.72, dmg: 0, range: 1.95, kind: 'punch', combo: true }
 };
@@ -7512,22 +7513,38 @@ function musouAttack(key) {
   }
 }
 
+/* 선분까지의 거리 (돌진 판정용) */
+function segDist(px, pz, ax, az, bx, bz) {
+  var vx = bx - ax, vz = bz - az;
+  var wx = px - ax, wz = pz - az;
+  var len2 = vx * vx + vz * vz;
+  var t = len2 > 0.0001 ? clamp((wx * vx + wz * vz) / len2, 0, 1) : 0;
+  var dx = px - (ax + vx * t), dz = pz - (az + vz * t);
+  return Math.sqrt(dx * dx + dz * dz);
+}
 function musouPlayerImpact(a) {
   var p = player; if (!p) return;
   var mv = a.mv;
   var giant = p.giantT > 0;
   var range = mv.range * (giant ? 1.6 : 1);
   var hx = Math.sin(p.faceY), hz = Math.cos(p.faceY);
+  var dashFrom = null;
+  if (mv.fx === 'dash' && p.leapFrom !== undefined) {
+    dashFrom = { x: p.leapFrom, z: p.leapFromZ === undefined ? p.z : p.leapFromZ };
+  }
   var hits = 0;
   for (var i = 0; i < MA.enemies.length; i++) {
     var e = MA.enemies[i];
     if (!e.active || e.f.ko) continue;
     var dx = e.f.x - p.x, dz = e.f.z - p.z;
     var d = Math.sqrt(dx * dx + dz * dz);
-    if (d > range + 0.55) continue;
-    if (mv.arc < Math.PI * 1.9) {
-      var dot = (dx * hx + dz * hz) / (d || 1);
-      if (dot < Math.cos(mv.arc * 0.5)) continue;
+    var onPath = dashFrom ? segDist(e.f.x, e.f.z, dashFrom.x, dashFrom.z, p.x, p.z) <= 1.35 : false;
+    if (!onPath) {
+      if (d > range + 0.55) continue;
+      if (mv.arc < Math.PI * 1.9) {
+        var dot = (dx * hx + dz * hz) / (d || 1);
+        if (dot < Math.cos(mv.arc * 0.5)) continue;
+      }
     }
     musouHitEnemy(e, mv, false, false);
     hits++;

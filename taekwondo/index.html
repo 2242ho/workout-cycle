@@ -5900,19 +5900,26 @@ function biyeonHitFx(p, big) {
 
 /* ---------- 철권식 커맨드 연계기 ---------- */
 var CMD = { buf: [], pending: null, pendT: 0, lastKey: '', lastT: 0, count: 0 };
+var CMDL = { log: [] };   /* 입력 원본 기록(잘리지 않게 따로 보관) */
 var CMD_WINDOW = 1100;
 function cmdPush(a) {
   var now = performance.now();
-  CMD.buf.push({ a: a, t: now });
-  while (CMD.buf.length && now - CMD.buf[0].t > CMD_WINDOW) CMD.buf.shift();
-  if (CMD.buf.length > 4) CMD.buf.shift();
-  var seq = CMD.buf.map(function (x) { return x.a; }).join(',');
+  CMDL.log.push({ a: a, t: now });
+  if (CMDL.log.length > 8) CMDL.log.shift();
+  var recent = [];
+  for (var i = 0; i < CMDL.log.length; i++) {
+    if (now - CMDL.log[i].t <= CMD_WINDOW) recent.push(CMDL.log[i].a);
+  }
+  while (CMDL.log.length > recent.length) CMDL.log.shift();
+  CMD.buf = recent.map(function (x) { return { a: x, t: now }; });
+  var seq = recent.join(',');
   var out = null;
   if (/(^|,)punch,kick,kick$/.test(seq)) out = 'taeguk';
   else if (/(^|,)punch,punch,narae$/.test(seq)) out = 'biyeon';
   else if (/(^|,)punch,narae$/.test(seq)) out = 'biyeon';
   if (out) {
     CMD.buf.length = 0;
+    CMDL.log.length = 0;
     CMD.pending = out;
     CMD.pendT = now;
   }
@@ -5958,7 +5965,7 @@ function sfxSpecial(k) {
     sfxLog('special-' + k);
   } catch (e) {}
 }
-function resetCmd() { CMD.buf.length = 0; CMD.pending = null; setComboStage(0); }
+function resetCmd() { CMD.buf.length = 0; CMDL.log.length = 0; CMD.pending = null; setComboStage(0); }
 
 /* ---------- 가로 / 전체 화면 ---------- */
 function isCompactView() {
@@ -9726,6 +9733,7 @@ TK.special = function (k) {
 TK.cmdSet = function (arr) {
   var now = performance.now();
   CMD.buf = (arr || []).map(function (a) { return { a: a, t: now }; });
+  CMDL.log = CMD.buf.slice();
   return CMD.buf.length;
 };
 TK.aiOff = function (v) { G.aiOff = !!v; return G.aiOff; };
@@ -9743,7 +9751,8 @@ TK.fxProbe = function () {
     cutinOn: $('cutin') ? $('cutin').classList.contains('on') : false,
     cutinTxt: $('cutinTxt') ? $('cutinTxt').textContent : '',
     lastSpecial: CMD.lastKey, specialCount: CMD.count,
-    pending: CMD.pending, buf: CMD.buf.map(function (x) { return x.a; })
+    pending: CMD.pending, buf: CMD.buf.map(function (x) { return x.a; }),
+    log: CMDL.log.map(function (x) { return x.a; })
   };
 };
 TK.landscape = function () { goLandscape(); return { compact: isCompactView(), vw: window.innerWidth, vh: window.innerHeight, fs: !!document.fullscreenElement }; };

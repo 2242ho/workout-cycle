@@ -107,15 +107,36 @@ window.addEventListener("unhandledrejection", function(e){
   .btn.block{width:62px;height:62px}
   .btn.atk{width:64px;height:64px;font-size:11px;letter-spacing:.02em}
   .btn.atk .em{font-size:17px;margin-bottom:1px}
-  .btn.combo{width:64px;height:64px;font-size:11px;border-color:rgba(255,210,110,.8);
+  .btn.atk[data-act="slam"]{border-color:rgba(196,156,255,.8);
+     background:radial-gradient(circle at 40% 30%,rgba(58,34,88,.96),rgba(12,8,20,.96) 72%)}
+  .btn.combo{grid-column:span 2;width:auto;height:50px;flex-direction:row;gap:6px;font-size:11px;border-radius:25px;
+     border-color:rgba(255,210,110,.8);
      background:radial-gradient(circle at 40% 30%,rgba(120,84,26,.96),rgba(24,14,4,.96) 72%)}
-  .btn.combo .num{font-family:"Black Han Sans",Pretendard,sans-serif;font-size:17px;color:var(--gold2)}
+  .btn.combo .num{font-family:"Black Han Sans",Pretendard,sans-serif;font-size:16px;color:var(--gold2)}
+  .btn.combo small{margin-top:0}
   .atkGrid{display:grid;grid-template-columns:64px 64px;grid-auto-rows:64px;gap:7px}
+  /* ---------- 롤 스타일 액티브 스킬 (무쌍 난전) ---------- */
+  #skillWrap{display:none;gap:6px;align-items:center;pointer-events:auto}
+  body.musou #skillWrap{display:flex}
+  .btn.skill{width:52px;height:52px;border-color:rgba(130,200,255,.55);
+     background:radial-gradient(circle at 38% 30%,rgba(28,52,74,.96),rgba(5,10,18,.95) 72%)}
+  .btn.skill .em{font-size:18px;margin-bottom:0}
+  .btn.skill small{font-size:8px;letter-spacing:0;margin-top:1px;opacity:.9}
+  .btn.skill .cdTxt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+     border-radius:50%;background:rgba(2,4,8,.72);font-family:"Black Han Sans",Pretendard,sans-serif;
+     font-style:normal;font-size:17px;color:#cfe6ff;letter-spacing:0}
+  .btn.skill.cooling .cdTxt{display:flex}
+  .btn.skill.ready{border-color:rgba(160,230,255,.95);box-shadow:0 0 16px rgba(110,200,255,.45)}
+  .btn.skill.on{border-color:#ffe0a0;box-shadow:0 0 24px rgba(255,200,90,.8),0 0 0 2px rgba(255,215,130,.4) inset}
+  .btn.skill.on .cdTxt{display:flex;background:rgba(62,36,4,.5);color:#ffe6a8;font-size:14px}
   @media (max-width:370px){
     .btn.move{width:50px;height:50px}
     .btn.block{width:56px;height:56px}
-    .btn.atk,.btn.combo{width:58px;height:58px;font-size:10px}
+    .btn.atk{width:58px;height:58px;font-size:10px}
     .atkGrid{grid-template-columns:58px 58px;grid-auto-rows:58px;gap:6px}
+    .btn.combo{height:44px;font-size:10px}
+    .btn.skill{width:46px;height:46px}
+    .btn.skill .cdTxt{font-size:15px}
   }
   .btn[disabled]{opacity:.42}
   #kiWrap{display:flex;align-items:center;gap:5px;width:135px}
@@ -239,7 +260,9 @@ window.addEventListener("unhandledrejection", function(e){
     #pad{padding:0 22px calc(env(safe-area-inset-bottom) + 16px)}
     .btn.move{width:62px;height:62px}
     .btn.block{width:68px;height:68px}
-    .btn.atk,.btn.combo{width:68px;height:68px}
+    .btn.atk{width:68px;height:68px}
+    .btn.combo{height:54px}
+    .btn.skill{width:58px;height:58px}
     .atkGrid{grid-template-columns:repeat(4,68px);grid-auto-rows:68px;gap:10px}
     #pad .side.right{flex-direction:row;align-items:flex-end;gap:12px}
     #kiWrap{width:292px}
@@ -286,10 +309,16 @@ window.addEventListener("unhandledrejection", function(e){
     </div>
     <div class="side right">
       <div id="kiWrap"><div id="kiTxt">氣</div><div id="kiBar"><i id="kiFill"></i></div></div>
+      <div id="skillWrap">
+        <button class="btn skill" data-skill="giant" aria-label="거대화"><span class="em">🔥</span><small>거대화</small><i class="cdTxt"></i></button>
+        <button class="btn skill" data-skill="bomb" aria-label="기공 폭탄"><span class="em">💠</span><small>기공탄</small><i class="cdTxt"></i></button>
+        <button class="btn skill" data-skill="invincible" aria-label="금강불괴"><span class="em">🛡️</span><small>금강불괴</small><i class="cdTxt"></i></button>
+      </div>
       <div class="atkGrid">
         <button class="btn atk" data-act="front"><span class="em">🦵</span>앞차기</button>
         <button class="btn atk" data-act="round"><span class="em">🌀</span>돌려차기</button>
         <button class="btn atk" data-act="flying"><span class="em">💥</span>날아차기</button>
+        <button class="btn atk" data-act="slam"><span class="em">🌋</span>내려찍기</button>
         <button class="btn combo" data-act="combo"><span class="num">10단</span><small>콤보</small></button>
       </div>
     </div>
@@ -313,14 +342,15 @@ window.addEventListener("unhandledrejection", function(e){
       <div class="record">최고 콤보 <b id="recCombo">0</b>단 &nbsp;·&nbsp; 클리어 <b id="recClear">0</b>/3 &nbsp;·&nbsp; 최다 KO <b id="recKo">0</b></div>
       <button class="cta" id="btnStart">수련 시작</button>
       <div class="hint" id="hintDuel">
-        ◀ ▶ 이동 · 🛡️ 막기 · 앞차기 / 돌려차기 / 날아차기<br>
+        ◀ ▶ 이동 · 🛡️ 막기 · 앞차기 / 돌려차기 / 날아차기 / 내려찍기<br>
         기를 모아 <b style="color:#f6d98a">10단 콤보</b>를 터뜨려라<br>
-        PC: ←→ 이동 · ↓ 막기 · J K L 발차기 · U 10단 · Esc 일시정지
+        PC: ←→ 이동 · ↓ 막기 · J K L 발차기 · H 내려찍기 · U 10단 · Esc 일시정지
       </div>
       <div class="hint" id="hintMusou" style="display:none">
         조이스틱·WASD·방향키로 사방 이동 · 공격은 가까운 적을 자동 조준<br>
-        돌려차기는 <b style="color:#f6d98a">360도 회오리</b> · 기를 모아 무쌍난무<br>
-        PC: WASD 이동 · J K L 발차기 · U 무쌍난무 · Esc 일시정지
+        돌려차기 360도 회오리 · 날아차기 돌진 · 내려찍기 지진 강타<br>
+        스킬 <b style="color:#f6d98a">거대화 · 기공탄 · 금강불괴</b> (Z X C)<br>
+        PC: WASD 이동 · J K L 발차기 · H 내려찍기 · U 무쌍난무 · Z X C 스킬
       </div>
     </div>
   </div>
@@ -5468,38 +5498,203 @@ function noiseBuf(dur) {
   for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   return b;
 }
-function sfxHit(power, kind) {
-  if (!AC || muted) return;
-  var t = AC.currentTime;
-  /* 몸통 타격 */
-  var o = AC.createOscillator(), g = AC.createGain();
-  o.type = 'sine'; o.frequency.setValueAtTime(kind === 'kick' ? 190 : 130, t);
-  o.frequency.exponentialRampToValueAtTime(kind === 'kick' ? 60 : 44, t + 0.14);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * power, t + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.22);
-  /* 타격 노이즈 */
-  var src = AC.createBufferSource(); src.buffer = noiseBuf(0.22);
-  var bp = AC.createBiquadFilter(); bp.type = 'bandpass';
-  bp.frequency.value = kind === 'kick' ? 1800 : 900; bp.Q.value = kind === 'kick' ? 1.1 : 0.8;
-  var g2 = AC.createGain();
-  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.4 * power, t + 0.004);
-  g2.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'kick' ? 0.13 : 0.1));
-  src.connect(bp); bp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.24);
+/* 노이즈 버퍼 캐시 (매 타격마다 새로 만들면 무겁다) */
+var NOISE_CACHE = {};
+function noiseBufC(dur) {
+  var key = dur.toFixed(2);
+  if (!NOISE_CACHE[key]) NOISE_CACHE[key] = noiseBuf(dur);
+  return NOISE_CACHE[key];
 }
-function sfxWhoosh(high) {
+/* 화면 테스트/디버깅용 사운드 로그 */
+window.__TK_SFX = [];
+function sfxLog(n) { if (window.__TK_SFX.length > 80) window.__TK_SFX.shift(); window.__TK_SFX.push(n); }
+
+/* ---------- 주인공 보이스 (Web Speech + 포먼트 폴백) ---------- */
+window.__TK_VOX = [];
+var VOICE = { lastT: -999, started: false, voice: null, tried: false };
+var VOX_LINE = {
+  attack: ['합!', '핫!', '이야압!', '아뵤!'],
+  attackLow: ['합!', '하앗!', '핫!'],
+  hurt: ['욱!', '억!', '크악!'],
+  ko: ['크욱…'],
+  combo: ['무쌍난무!'],
+  win: ['됐다!', '이겼다!'],
+  giant: ['거대화!'],
+  bomb: ['기공탄!'],
+  invincible: ['금강불괴!']
+};
+function pickVoxLine(kind) {
+  var a = VOX_LINE[kind] || VOX_LINE.attack;
+  return a[Math.floor(Math.random() * a.length)];
+}
+function pickKoreanVoice() {
+  if (VOICE.voice && VOICE.voice.lang) return VOICE.voice;
+  try {
+    var vs = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < vs.length; i++) {
+      if ((vs[i].lang || '').toLowerCase().indexOf('ko') === 0) { VOICE.voice = vs[i]; break; }
+    }
+  } catch (e) {}
+  return VOICE.voice || null;
+}
+/* Web Audio 포먼트/성대 합성 — speechSynthesis가 막혀도 소리가 나게 */
+function voxSynth(kind) {
   if (!AC || muted) return;
   var t = AC.currentTime;
-  var src = AC.createBufferSource(); src.buffer = noiseBuf(0.28);
+  var seed = rand(0.92, 1.09);
+  var base = (kind === 'hurt' ? 148 : kind === 'skill' || kind === 'combo' ? 168 : 190) * seed;
+  var dur = kind === 'skill' || kind === 'combo' ? 0.4 : kind === 'hurt' ? 0.22 : 0.17;
+  var o = AC.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(base * 1.18, t);
+  o.frequency.exponentialRampToValueAtTime(base * (kind === 'hurt' ? 0.62 : 0.82), t + dur);
+  var f1 = AC.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 5.5;
+  f1.frequency.value = (kind === 'hurt' ? 500 : 640) * seed;
+  var f2 = AC.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 7;
+  f2.frequency.value = (kind === 'hurt' ? 1040 : 1180) * seed;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(kind === 'skill' || kind === 'combo' ? 0.34 : 0.26, t + 0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f1); f1.connect(g); o.connect(f2); f2.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.03);
+  /* 첫 자음 'ㅎ/ㄱ' 숨소리 */
+  if (kind !== 'hurt') {
+    var src = AC.createBufferSource(); src.buffer = noiseBufC(0.1); src.playbackRate.value = rand(0.9, 1.25);
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2400;
+    var ng = AC.createGain();
+    ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.13, t + 0.008);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+    src.connect(hp); hp.connect(ng); ng.connect(master); src.start(t); src.stop(t + 0.09);
+  }
+}
+function sayLine(kind) {
+  if (muted) return null;
+  var now = performance.now();
+  var gap = kind === 'hurt' ? 320 : (kind === 'skill' || kind === 'combo') ? 260 : 210;
+  if (now - VOICE.lastT < gap) return null;
+  VOICE.lastT = now;
+  var text = pickVoxLine(kind);
+  if (window.__TK_VOX.length > 80) window.__TK_VOX.shift();
+  window.__TK_VOX.push(text);
+  var ss = window.speechSynthesis;
+  if (ss && typeof window.SpeechSynthesisUtterance === 'function') {
+    try {
+      if (ss.speaking || ss.pending) ss.cancel();   /* 큐 밀림 방지 */
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 1.07; u.pitch = 0.68; u.volume = 1;     /* 낮고 힘찬 톤 */
+      var v = pickKoreanVoice();
+      if (v) { u.voice = v; u.lang = v.lang || 'ko-KR'; }
+      var done = false;
+      u.onstart = function () { done = true; };
+      u.onerror = function () { if (!done) { done = true; voxSynth(kind === 'combo' ? 'skill' : kind); } };
+      ss.speak(u);
+      setTimeout(function () {
+        if (done) return;
+        try { ss.cancel(); } catch (e) {}
+        voxSynth(kind === 'combo' ? 'skill' : kind);   /* 지원은 하지만 소리가 안 나는 환경 */
+      }, 190);
+      return text;
+    } catch (e) {}
+  }
+  voxSynth(kind === 'combo' ? 'skill' : kind);
+  return text;
+}
+if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
+  window.speechSynthesis.addEventListener('voiceschanged', function () { VOICE.tried = false; pickKoreanVoice(); });
+}
+
+/* ---------- 타격음 ---------- */
+var lastHitSfxT = 0;
+function sfxHit(power, kind) {
+  sfxLog('hit:' + (kind || 'kick'));
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var thin = (t - lastHitSfxT) < 0.028;   /* 동시 다중 타격 시 소리 얇게 */
+  lastHitSfxT = t;
+  var vp = rand(0.9, 1.12);               /* 피치 변주 */
+  var pv = power * (thin ? 0.55 : 1);
+  /* 1) 저음 서브베이스 임팩트 */
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  var f0 = (kind === 'kick' ? 215 : 150) * vp;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f0 * 0.26, t + 0.13);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * pv, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.23);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25);
+  /* 2) 몸통 서브 (저역 삼각파) */
+  var s2 = AC.createOscillator(), g2 = AC.createGain();
+  s2.type = 'triangle';
+  s2.frequency.setValueAtTime(78 * vp, t);
+  s2.frequency.exponentialRampToValueAtTime(38, t + 0.18);
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.42 * pv, t + 0.008);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+  s2.connect(g2); g2.connect(master); s2.start(t); s2.stop(t + 0.28);
+  /* 3) 찰진 크랙 노이즈 */
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.2); src.playbackRate.value = vp;
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.value = (kind === 'kick' ? 2250 : 1350) * vp; bp.Q.value = 0.95;
+  var g3 = AC.createGain();
+  g3.gain.setValueAtTime(0.0001, t); g3.gain.exponentialRampToValueAtTime(0.42 * pv, t + 0.003);
+  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.115);
+  src.connect(bp); bp.connect(g3); g3.connect(master); src.start(t); src.stop(t + 0.14);
+  /* 4) 짧은 하이 크랙 (동시 타격 때는 생략) */
+  if (!thin) {
+    var src2 = AC.createBufferSource(); src2.buffer = noiseBufC(0.08); src2.playbackRate.value = rand(1.0, 1.35);
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3300;
+    var g4 = AC.createGain();
+    g4.gain.setValueAtTime(0.0001, t); g4.gain.exponentialRampToValueAtTime(0.26 * pv, t + 0.002);
+    g4.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    src2.connect(hp); hp.connect(g4); g4.connect(master); src2.start(t); src2.stop(t + 0.07);
+  }
+}
+function sfxWhoosh(high, kind) {
+  sfxLog('whoosh:' + (kind || (high ? 'high' : 'low')));
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.4);
   var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+  var g = AC.createGain();
+  if (kind === 'front') {
+    /* 날카로운 쪼옥 */
+    bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(2600, t);
+    bp.frequency.exponentialRampToValueAtTime(900, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.18);
+    return;
+  }
+  if (kind === 'spin') {
+    /* 휘익 회오리 — 주파수가 올랐다 내려오는 소용돌이 */
+    bp.Q.value = 3.6;
+    bp.frequency.setValueAtTime(620, t);
+    bp.frequency.exponentialRampToValueAtTime(2400, t + 0.17);
+    bp.frequency.exponentialRampToValueAtTime(700, t + 0.36);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.42);
+    return;
+  }
+  if (kind === 'dash') {
+    /* 슈웅 — 돌진하며 열리는 저역 */
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.2;
+    lp.frequency.setValueAtTime(380, t);
+    lp.frequency.exponentialRampToValueAtTime(3200, t + 0.24);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    src.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.36);
+    return;
+  }
   bp.frequency.setValueAtTime(high ? 1400 : 900, t);
   bp.frequency.exponentialRampToValueAtTime(high ? 420 : 300, t + 0.22);
-  var g = AC.createGain();
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.04);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
   src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.3);
 }
 function sfxBlock() {
+  sfxLog('block');
   if (!AC || muted) return;
   var t = AC.currentTime;
   var o = AC.createOscillator(), g = AC.createGain();
@@ -5509,6 +5704,7 @@ function sfxBlock() {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
 }
 function sfxCombo(n) {
+  sfxLog('combo:' + n);
   if (!AC || muted) return;
   var t = AC.currentTime;
   var o = AC.createOscillator(), g = AC.createGain();
@@ -5520,6 +5716,7 @@ function sfxCombo(n) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.18);
 }
 function sfxKO() {
+  sfxLog('ko');
   if (!AC || muted) return;
   var t = AC.currentTime;
   var o = AC.createOscillator(), g = AC.createGain();
@@ -5528,7 +5725,179 @@ function sfxKO() {
   g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.2);
 }
-function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.9; save.muted = m; persist(); }
+/* ---------- 기술별 사운드 ---------- */
+function sfxSlamAir() {
+  sfxLog('slam:air');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(880, t + 0.28);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.34);
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.34); src.playbackRate.value = rand(0.95, 1.1);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.4;
+  bp.frequency.setValueAtTime(700, t);
+  bp.frequency.exponentialRampToValueAtTime(2600, t + 0.3);
+  var g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.1, t + 0.12);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+  src.connect(bp); bp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.36);
+}
+function sfxSlamHit() {
+  sfxLog('slam:hit');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  /* 묵직한 바닥 쿵 */
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(96, t);
+  o.frequency.exponentialRampToValueAtTime(26, t + 0.32);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.48);
+  /* 지진 울림 (저역 롤) */
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.6); src.playbackRate.value = 0.75;
+  var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3.4;
+  lp.frequency.setValueAtTime(520, t);
+  lp.frequency.exponentialRampToValueAtTime(120, t + 0.55);
+  var g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+  src.connect(lp); lp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.64);
+  /* 바닥 크랙 */
+  var s2 = AC.createBufferSource(); s2.buffer = noiseBufC(0.2); s2.playbackRate.value = rand(0.8, 1.0);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7; bp.frequency.value = 1400;
+  var g3 = AC.createGain();
+  g3.gain.setValueAtTime(0.0001, t); g3.gain.exponentialRampToValueAtTime(0.34, t + 0.004);
+  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  s2.connect(bp); bp.connect(g3); g3.connect(master); s2.start(t); s2.stop(t + 0.22);
+}
+function sfxThrow() {
+  sfxLog('throw');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.24); src.playbackRate.value = rand(1.0, 1.2);
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.8;
+  bp.frequency.setValueAtTime(520, t);
+  bp.frequency.exponentialRampToValueAtTime(2200, t + 0.16);
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + 0.22);
+  var o = AC.createOscillator(), gg = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(420, t);
+  o.frequency.exponentialRampToValueAtTime(1150, t + 0.14);
+  gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(0.1, t + 0.02);
+  gg.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(gg); gg.connect(master); o.start(t); o.stop(t + 0.18);
+}
+function sfxBoom() {
+  sfxLog('boom');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  /* 콰광 — 저역 폭발 */
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(120, t);
+  o.frequency.exponentialRampToValueAtTime(28, t + 0.4);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.64);
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.7); src.playbackRate.value = rand(0.7, 0.85);
+  var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.2;
+  lp.frequency.setValueAtTime(1800, t);
+  lp.frequency.exponentialRampToValueAtTime(180, t + 0.65);
+  var g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.62, t + 0.012);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+  src.connect(lp); lp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.74);
+  /* 파편 크랙 */
+  var s3 = AC.createBufferSource(); s3.buffer = noiseBufC(0.3); s3.playbackRate.value = rand(1.1, 1.4);
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200;
+  var g3 = AC.createGain();
+  g3.gain.setValueAtTime(0.0001, t); g3.gain.exponentialRampToValueAtTime(0.3, t + 0.006);
+  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+  s3.connect(hp); hp.connect(g3); g3.connect(master); s3.start(t); s3.stop(t + 0.36);
+}
+function sfxBuff() {
+  sfxLog('buff');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  /* 웅장한 상승 화음 */
+  var roots = [110, 165, 220];
+  for (var i = 0; i < roots.length; i++) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(roots[i] * 0.85, t);
+    o.frequency.exponentialRampToValueAtTime(roots[i] * 1.28, t + 0.5);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.1, t + 0.16);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.74);
+  }
+  var o2 = AC.createOscillator(), g2 = AC.createGain();
+  o2.type = 'sine';
+  o2.frequency.setValueAtTime(52, t);
+  o2.frequency.exponentialRampToValueAtTime(150, t + 0.45);
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.3, t + 0.2);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.66);
+  o2.connect(g2); g2.connect(master); o2.start(t); o2.stop(t + 0.68);
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.6); src.playbackRate.value = 1.2;
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+  bp.frequency.setValueAtTime(600, t);
+  bp.frequency.exponentialRampToValueAtTime(3400, t + 0.5);
+  var g3 = AC.createGain();
+  g3.gain.setValueAtTime(0.0001, t); g3.gain.exponentialRampToValueAtTime(0.12, t + 0.22);
+  g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  src.connect(bp); bp.connect(g3); g3.connect(master); src.start(t); src.stop(t + 0.62);
+}
+function sfxShieldOn() {
+  sfxLog('shield:on');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var parts = [880, 1320, 1760];
+  for (var i = 0; i < parts.length; i++) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = i === 0 ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(parts[i], t);
+    o.frequency.exponentialRampToValueAtTime(parts[i] * 1.01, t + 0.6);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.075 / (i + 1), t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.78);
+  }
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.4); src.playbackRate.value = 1.4;
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+  var g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.09, t + 0.08);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+  src.connect(hp); hp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.42);
+}
+function sfxShieldPing() {
+  sfxLog('shield:ping');
+  if (!AC || muted) return;
+  var t = AC.currentTime;
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(1500, t);
+  o.frequency.exponentialRampToValueAtTime(1100, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+  var src = AC.createBufferSource(); src.buffer = noiseBufC(0.12); src.playbackRate.value = 1.5;
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.value = 3000;
+  var g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.1, t + 0.004);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+  src.connect(bp); bp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.12);
+}
+function setMuted(m) {
+  muted = m;
+  if (master) master.gain.value = m ? 0 : 0.9;
+  if (m && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  save.muted = m; persist();
+}
 
 /* ---------- 캐릭터 ---------- */
 var XBOT_URL = 'xbot';
@@ -5552,9 +5921,10 @@ function trimClip(clip, t0, t1) {
 }
 
 var MOVES = {
-  front: { clip: 'front', speed: 1.45, impact: 0.30, total: 0.58, dmg: 7, range: 1.55, kind: 'kick', kb: 0.10, hitstun: 0.34, ki: 11, high: false },
-  round: { clip: 'round', speed: 1.25, impact: 0.36, total: 0.80, dmg: 12, range: 1.75, kind: 'kick', kb: 0.22, hitstun: 0.44, ki: 15, high: true },
-  flying: { clip: 'flying', speed: 1.15, impact: 0.34, total: 0.62, dmg: 16, range: 2.35, kind: 'kick', kb: 0.5, hitstun: 0.55, ki: 20, high: true, leap: 1.5 },
+  front: { clip: 'front', speed: 1.62, impact: 0.28, total: 0.52, dmg: 7, range: 1.55, kind: 'kick', kb: 0.10, hitstun: 0.34, ki: 13, high: false, fx: 'wind' },
+  round: { clip: 'round', speed: 1.25, impact: 0.36, total: 0.80, dmg: 12, range: 1.85, kind: 'kick', kb: 0.28, hitstun: 0.44, ki: 15, high: true, spin: true, fx: 'spin' },
+  flying: { clip: 'flying', speed: 1.15, impact: 0.34, total: 0.64, dmg: 16, range: 2.45, kind: 'kick', kb: 0.55, hitstun: 0.55, ki: 20, high: true, leap: 1.9, fx: 'dash' },
+  slam: { clip: 'flying', speed: 0.92, impact: 0.58, total: 0.78, dmg: 15, range: 1.85, kind: 'kick', kb: 0.5, hitstun: 0.8, ki: 18, high: true, slam: true, peak: 1.55, up: 0.30, down: 0.28, stun: 0.95, fx: 'slam' },
   combo: { clip: 'combo', speed: 1.7, impact: 999, total: 1.72, dmg: 0, range: 1.95, kind: 'punch', combo: true }
 };
 
@@ -5717,8 +6087,22 @@ Fighter.prototype.update = function (dt) {
     this.body.rotation.x = this.fall;
     this.body.position.y = Math.sin(k * Math.PI) * 0.06;
   }
-  /* 날아차기 도약 */
-  if (this.attack && this.attack.mv.leap) {
+  /* 내려찍기: 수직 도약 후 급강하 */
+  if (this.attack && this.attack.mv.slam) {
+    var sm = this.attack.mv, st = this.attack.t;
+    var upT = sm.up || (sm.total * 0.42);
+    var gsc = this.giantT > 0 ? 1.15 : 1;
+    if (st < upT) {
+      var ku = clamp(st / upT, 0, 1);
+      this.body.position.y = sm.peak * Math.sin(ku * Math.PI * 0.5) * gsc;
+      this.body.rotation.x = -0.34 * ku;
+    } else {
+      var kd = clamp((st - upT) / (sm.down || sm.total * 0.3), 0, 1);
+      this.body.position.y = sm.peak * (1 - kd * kd) * gsc;
+      this.body.rotation.x = -0.34 * (1 - kd);
+    }
+    this.leaping = false;
+  } else if (this.attack && this.attack.mv.leap) {
     var lt = clamp(this.attack.t / (this.attack.mv.total * 0.72), 0, 1);
     var arc = Math.sin(Math.min(1, lt) * Math.PI);
     this.body.position.y = arc * 0.42;
@@ -5736,6 +6120,7 @@ Fighter.prototype.update = function (dt) {
     }
   } else if (!this.ko) {
     this.body.position.y = lerp(this.body.position.y, 0, Math.min(1, dt * 12));
+    this.body.rotation.x = lerp(this.body.rotation.x, 0, Math.min(1, dt * 10));
     this.leaping = false;
   }
   if (this.free) {
@@ -5757,7 +6142,8 @@ Fighter.prototype.update = function (dt) {
   if (this.aura) {
     this.aura.position.x = this.x;
     if (this.free) this.aura.position.z = this.z;
-    var k2 = 1 + Math.sin(this.stateT * 4) * 0.06;
+    var gk = this.giantT > 0 ? 2.0 : 1;
+    var k2 = (1 + Math.sin(this.stateT * 4) * 0.06) * gk;
     this.aura.scale.setScalar(k2);
     this.aura.material.opacity = this.ko ? 0.18 : (this.state === 'attack' ? 0.85 : 0.5);
   }
@@ -6001,6 +6387,9 @@ function resolveHit(attacker, move, isCombo) {
     updateHud();
     return false;
   }
+  if (move.stun) target.hurtDur = move.stun;
+  if (move.fx === 'slam') { sfxSlamHit(); G.shake = Math.max(G.shake, 0.8); }
+  if (attacker !== player) sayLine('hurt');
 
   var p = hitPoint(attacker, target);
   var power = isCombo ? 0.8 : (move.dmg >= 15 ? 1.35 : move.dmg >= 10 ? 1.1 : 0.9);
@@ -6036,6 +6425,7 @@ function onKO(loser) {
   G.shake = 0.7;
   if (loser === enemy) toast('K.O.', '#ffd7a0');
   else toast('패배…', '#ff9a9a');
+  sayLine(loser === enemy ? 'win' : 'ko');
   if (loser === enemy) {
     if (G.stage + 1 > save.cleared) { save.cleared = G.stage + 1; persist(); }
   }
@@ -6121,7 +6511,8 @@ function pressAct(act, down) {
         G.ki = 0; updateHud();
         player.attack.mv = Object.assign({}, MOVES.combo, { hits: 10 });
         player.attack.mv.total = 1.72;
-        sfxWhoosh(true);
+        sfxWhoosh(true, 'combo');
+        sayLine('combo');
         toast('10단 콤보!', '#ffe6a8');
         G.slow = 0.35;
         flashScreen(0.22);
@@ -6130,8 +6521,10 @@ function pressAct(act, down) {
     }
     var mv = MOVES[act];
     if (mv && player.startAttack(act)) {
-      sfxWhoosh(mv.high);
-      if (mv.high) swoosh(new THREE.Vector3(player.x, 0, 0), player.facing, true);
+      if (mv.fx === 'slam') sfxSlamAir();
+      else sfxWhoosh(mv.high, mv.fx);
+      sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
+      if (mv.kind === 'kick') swoosh(new THREE.Vector3(player.x, 0, 0), player.facing, mv.high);
     }
   }
 }
@@ -6142,6 +6535,20 @@ document.querySelectorAll('[data-act]').forEach(function (b) {
   b.addEventListener('pointerup', function (e) { e.preventDefault(); b.classList.remove('down'); pressAct(act, false); });
   b.addEventListener('pointercancel', function () { b.classList.remove('down'); pressAct(act, false); });
   b.addEventListener('pointerleave', function () { if (act === 'block' || act === 'left' || act === 'right') { b.classList.remove('down'); pressAct(act, false); } });
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+});
+
+document.querySelectorAll('[data-skill]').forEach(function (b) {
+  var k = b.getAttribute('data-skill');
+  b.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    b.classList.add('down');
+    audioInit();
+    if (AC && AC.state === 'suspended') AC.resume();
+    useSkill(k);
+  });
+  b.addEventListener('pointerup', function (e) { e.preventDefault(); b.classList.remove('down'); });
+  b.addEventListener('pointercancel', function () { b.classList.remove('down'); });
   b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 });
 
@@ -6156,7 +6563,11 @@ window.addEventListener('keydown', function (e) {
   if (k === 'j' || k === '1') pressAct('front', true);
   if (k === 'k' || k === '2') pressAct('round', true);
   if (k === 'l' || k === '3') pressAct('flying', true);
+  if (k === 'h' || k === ';') pressAct('slam', true);
   if (k === 'u' || k === '4') pressAct('combo', true);
+  if (k === 'z') pressAct('giant', true);
+  if (k === 'x') pressAct('bomb', true);
+  if (k === 'c') pressAct('invincible', true);
   if (k === 'escape') togglePause();
   if (k === 'arrowup' || k === ' ') e.preventDefault();
 });
@@ -6320,7 +6731,11 @@ function handlePending(f, dt) {
     var a = f.pendingHit; f.pendingHit = null;
     resolveHit(f, a.mv, false);
     /* 발차기 궤적 */
-    if (a.mv.kind === 'kick') swoosh(new THREE.Vector3(f.x, 0, 0), f.facing, a.mv.high);
+    var fa = f.facing > 0 ? Math.PI / 2 : -Math.PI / 2;
+    if (a.mv.fx === 'slam') kickSlamFx({ x: f.x, z: 0, giantT: 0 });
+    else if (a.mv.fx === 'wind') kickWindFx({ x: f.x, z: 0, faceY: fa, giantT: 0 });
+    else if (a.mv.fx === 'spin') kickSpinFx({ x: f.x, z: 0, giantT: 0 }, a.mv.range);
+    else if (a.mv.kind === 'kick') swoosh(new THREE.Vector3(f.x, 0, 0), f.facing, a.mv.high);
   }
   if (f.pendingComboHit) {
     var n = f.pendingComboHit; f.pendingComboHit = null;
@@ -6467,11 +6882,174 @@ var MTV = new THREE.Vector3();
 var MABUF = { key: null, t: 0 };
 
 var MMOVES = {
-  front: { clip: 'front', speed: 1.55, impact: 0.26, total: 0.54, dmg: 12, range: 2.05, arc: Math.PI * 0.62, kind: 'kick', kb: 0, hitstun: 0.40, ki: 6, high: false, knock: 4.6 },
-  round: { clip: 'round', speed: 1.30, impact: 0.34, total: 0.86, dmg: 17, range: 2.45, arc: Math.PI * 2, kind: 'kick', kb: 0, hitstun: 0.52, ki: 6, high: true, knock: 6.0, spin: true },
-  flying: { clip: 'flying', speed: 1.20, impact: 0.30, total: 0.64, dmg: 21, range: 2.65, arc: Math.PI * 0.95, kind: 'kick', kb: 0, hitstun: 0.60, ki: 6, high: true, knock: 7.4, leap: 1.9 },
+  /* 앞차기: 가장 빠른 견제·연타. 좁은 정면, 청백색 바람 충경파, 기 수급 높음 */
+  front: { clip: 'front', speed: 1.80, impact: 0.20, total: 0.46, dmg: 11, range: 2.10, arc: Math.PI * 0.55, kind: 'kick', kb: 0, hitstun: 0.34, ki: 12, high: false, knock: 4.2, fx: 'wind' },
+  /* 돌려차기: 제자리 360도 회오리. 사방 타격·밀어내기로 포위 탈출 */
+  round: { clip: 'round', speed: 1.30, impact: 0.31, total: 0.84, dmg: 18, range: 2.65, arc: Math.PI * 2, kind: 'kick', kb: 0, hitstun: 0.54, ki: 7, high: true, knock: 6.8, spin: true, fx: 'spin' },
+  /* 날아차기: 장거리 돌진 추격. 잔상 궤적을 남기며 경로상 적 돌파 */
+  flying: { clip: 'flying', speed: 1.05, impact: 0.28, total: 0.66, dmg: 22, range: 2.85, arc: Math.PI * 0.95, kind: 'kick', kb: 0, hitstun: 0.60, ki: 6, high: true, knock: 8.2, leap: 3.2, fx: 'dash' },
+  /* 내려찍기: 높이 뜨었다 발뒤꿈치로 내리꿧는 지진 강타 + 기절 */
+  slam: { clip: 'flying', speed: 0.86, impact: 0.62, total: 0.80, dmg: 30, range: 3.15, arc: Math.PI * 2, kind: 'kick', kb: 0, hitstun: 0.9, ki: 9, high: true, knock: 5.4, slam: true, peak: 2.1, up: 0.32, down: 0.30, stun: 1.0, fx: 'slam' },
   combo: { clip: 'combo', speed: 1.70, impact: 999, total: 1.72, dmg: 0, range: 3.15, arc: Math.PI * 2, kind: 'punch', combo: true }
 };
+
+/* ---------- 롤 스타일 액티브 스킬 ---------- */
+var SKILLDEF = {
+  giant: { name: '거대화', cd: 18, dur: 8 },
+  bomb: { name: '기공탄', cd: 10, dur: 0 },
+  invincible: { name: '금강불괴', cd: 15, dur: 5 }
+};
+var MSK = {
+  cd: { giant: 0, bomb: 0, invincible: 0 },
+  bombs: [], shield: null, shieldCore: null, shieldRing: null,
+  bombGeo: null, uiT: 0, dashT: 0
+};
+
+function endGiant() {
+  var p = player; if (!p) return;
+  p.model.scale.setScalar(1);
+  if (p.aura) {
+    p.aura.material.color.set(0xd9a441);
+    p.aura.material.color.convertSRGBToLinear();
+  }
+}
+function ensureShield() {
+  if (MSK.shield && MSK.shield.parent) return MSK.shield;
+  var g = new THREE.Group();
+  var s = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 16),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd070).convertSRGBToLinear(), transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  s.position.y = 1.0;
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.038, 8, 40),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe0a0).convertSRGBToLinear(), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.09;
+  g.add(s); g.add(ring);
+  g.visible = false;
+  if (player) player.group.add(g);
+  MSK.shield = g; MSK.shieldCore = s; MSK.shieldRing = ring;
+  return g;
+}
+function clearBombs() {
+  for (var i = 0; i < MSK.bombs.length; i++) {
+    var b = MSK.bombs[i];
+    scene.remove(b.m);
+    if (b.m.material) b.m.material.dispose();
+  }
+  MSK.bombs.length = 0;
+}
+function spawnBomb(x, y, z, a) {
+  if (!MSK.bombGeo) MSK.bombGeo = new THREE.SphereGeometry(0.3, 14, 12);
+  var mesh = new THREE.Mesh(MSK.bombGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc8f6ff).convertSRGBToLinear(), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  mesh.position.set(x, y, z);
+  var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_GLOW, color: 0x9fe8ff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(1.5, 1.5, 1);
+  mesh.add(halo);
+  scene.add(mesh);
+  MSK.bombs.push({ m: mesh, x: x, y: y, z: z, vx: Math.sin(a) * 10.5, vy: 6.8, vz: Math.cos(a) * 10.5, t: 0, trail: 0 });
+}
+function updateBombs(dt) {
+  for (var i = MSK.bombs.length - 1; i >= 0; i--) {
+    var b = MSK.bombs[i];
+    b.t += dt;
+    b.vy -= 22 * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    b.m.position.set(b.x, b.y, b.z);
+    b.m.rotation.y += dt * 8;
+    b.trail -= dt;
+    if (b.trail <= 0) {
+      b.trail = 0.045;
+      var sp = addSprite(T_SPARK, new THREE.Vector3(b.x, b.y, b.z), rand(0.16, 0.3), 0x9fe8ff, 0.24);
+      sp.userData.grow = 1.4;
+    }
+    var hitE = false;
+    if (b.y < 2.0) {
+      for (var j = 0; j < MA.enemies.length; j++) {
+        var e = MA.enemies[j];
+        if (!e.active || e.f.ko) continue;
+        var dx = e.f.x - b.x, dz = e.f.z - b.z;
+        if (dx * dx + dz * dz < 1.2) { hitE = true; break; }
+      }
+    }
+    if (b.y <= 0.28 || hitE || b.t > 3) {
+      bombExplode(b.x, Math.max(0.3, b.y), b.z);
+      MSK.bombs.splice(i, 1);
+      scene.remove(b.m);
+      if (b.m.material) b.m.material.dispose();
+    }
+  }
+}
+function bombExplode(x, y, z) {
+  var R = 4.3 * (player && player.giantT > 0 ? 1.25 : 1);
+  var count = 0;
+  for (var i = 0; i < MA.enemies.length; i++) {
+    var e = MA.enemies[i];
+    if (!e.active || e.f.ko) continue;
+    var dx = e.f.x - x, dz = e.f.z - z;
+    var d = Math.sqrt(dx * dx + dz * dz);
+    if (d > R) continue;
+    var fall = 1 - 0.35 * (d / R);
+    musouHitEnemy(e, { kind: 'kick', dmg: 50 * fall, hitstun: 0.62, knock: 9.6, ki: 5, stun: 0.5 }, false, false, x, z);
+    count++;
+  }
+  bombBlastFx(x, z, R);
+  sfxBoom();
+  G.shake = Math.max(G.shake, 0.95);
+  G.hitstop = Math.max(G.hitstop, 0.07);
+  flashScreen(0.2);
+  G.slow = Math.max(G.slow, 0.16);
+  MA.lastHits = count;
+  if (count > (MA.maxHits || 0)) MA.maxHits = count;
+}
+function useSkill(key) {
+  if (!MA.on || !G.running || G.paused || G.over) return;
+  var def = SKILLDEF[key]; if (!def) return;
+  var p = player; if (!p || p.ko) return;
+  if (MSK.cd[key] > 0) { toast(def.name + ' 준비 중', '#9fc6e0'); return; }
+  MSK.cd[key] = def.cd;
+  if (key === 'giant') {
+    p.giantT = def.dur;
+    p.model.scale.setScalar(1.7);
+    if (p.aura) { p.aura.material.color.set(0xff7a28); p.aura.material.color.convertSRGBToLinear(); }
+    giantBurstFx(p);
+    sfxBuff(); sayLine('giant');
+    toast('거대화!', '#ffb060');
+    G.shake = Math.max(G.shake, 0.5); flashScreen(0.16);
+  } else if (key === 'bomb') {
+    musouAim();
+    spawnBomb(p.x + Math.sin(p.faceY) * 0.8, 1.3, p.z + Math.cos(p.faceY) * 0.8, p.faceY);
+    sfxThrow(); sayLine('bomb');
+    toast('기공탄!', '#9fe8ff');
+    G.shake = Math.max(G.shake, 0.14);
+  } else if (key === 'invincible') {
+    p.invulnT = def.dur;
+    ensureShield();
+    if (MSK.shield) MSK.shield.visible = true;
+    sfxShieldOn(); sayLine('invincible');
+    toast('금강불괴!', '#ffe08a');
+    flashScreen(0.12);
+  }
+  updateSkillUi(true);
+}
+function updateSkillUi(force) {
+  var p = player; if (!p) return;
+  var now = performance.now();
+  if (!force && now - MSK.uiT < 80) return;
+  MSK.uiT = now;
+  var els = document.querySelectorAll('.btn.skill');
+  for (var i = 0; i < els.length; i++) {
+    var b = els[i], k = b.getAttribute('data-skill');
+    var act = k === 'giant' ? (p.giantT || 0) : k === 'invincible' ? (p.invulnT || 0) : 0;
+    var cd = MSK.cd[k] || 0;
+    var on = act > 0;
+    b.classList.toggle('on', on);
+    b.classList.toggle('cooling', !on && cd > 0);
+    b.classList.toggle('ready', !on && cd <= 0);
+    var t = b.querySelector('.cdTxt');
+    if (!t) continue;
+    if (on) t.textContent = Math.ceil(act);
+    else if (cd > 0) t.textContent = cd >= 10 ? String(Math.ceil(cd)) : (Math.ceil(cd * 10) / 10).toFixed(1);
+    else t.textContent = '';
+  }
+}
 
 /* ---------- 아레나 ---------- */
 function musouBuildArena() {
@@ -6675,6 +7253,11 @@ function startMusou() {
   MA.nextBoss = 8; MA.bossAlive = false; MA.vigT = 0; MA.koShown = -1;
   MA.lastHits = 0; MA.maxHits = 0;
   MABUF.key = null; MABUF.t = 0;
+  /* 스킬 초기화 */
+  MSK.cd.giant = 0; MSK.cd.bomb = 0; MSK.cd.invincible = 0;
+  MSK.shield = null; MSK.shieldCore = null; MSK.shieldRing = null;
+  MSK.dashT = 0; MSK.uiT = 0;
+  clearBombs();
   MA.stick.x = 0; MA.stick.z = 0; MA.stick.mag = 0;
   G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.ki = 0; G.dmgDealt = 0;
   G.over = false; G.resultT = -1; G.hitstop = 0; G.shake = 0; G.slow = 0;
@@ -6710,6 +7293,10 @@ function startMusou() {
 function musouStop() {
   MA.on = false;
   document.body.classList.remove('musou');
+  clearBombs();
+  MSK.shield = null; MSK.shieldCore = null; MSK.shieldRing = null;
+  if (player) { player.giantT = 0; player.invulnT = 0; player.model.scale.setScalar(1); }
+  if (MSK.uiT) updateSkillUi(true);
   if (MA.pool.length) { for (var i = 0; i < MA.pool.length; i++) musouDeactivate(MA.pool[i]); }
   if ($('stick')) $('stick').classList.remove('on');
   if ($('stickKnob')) $('stickKnob').style.transform = '';
@@ -6774,8 +7361,121 @@ function musouRing(x, z, rad, color) {
   scene.add(ring); fx.push(ring);
 }
 
+/* ---------- 기술별 이펙트 ---------- */
+function fxPlane(color, opacity, x, y, z, rotY, w, h, life) {
+  var m = new THREE.MeshBasicMaterial({ map: T_SWOOSH, color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  var pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  pl.position.set(x, y, z); pl.rotation.y = rotY;
+  pl.userData = { life: life || 0.2, t: 0, swoosh: true };
+  scene.add(pl); fx.push(pl);
+  return pl;
+}
+function groundRing(x, z, r, grow, color, life, op) {
+  var ring = new THREE.Mesh(new THREE.RingGeometry(r, r * 1.1, 44),
+    new THREE.MeshBasicMaterial({ color: color === undefined ? 0xd9a441 : color, transparent: true, opacity: op === undefined ? 0.85 : op, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, 0.055, z);
+  ring.userData = { life: life || 0.42, t: 0, size: 1, grow: grow || 2.8 };
+  scene.add(ring); fx.push(ring);
+  return ring;
+}
+/* 앞차기: 청백색 바람 충경파 */
+function kickWindFx(p) {
+  var a = p.faceY || 0, s = p.giantT > 0 ? 1.5 : 1;
+  var sx = Math.sin(a), sz = Math.cos(a);
+  var hy = p.giantT > 0 ? 1.45 : 1.0;
+  for (var i = 0; i < 3; i++) {
+    var d = (0.75 + i * 0.4) * s;
+    fxPlane(i === 0 ? 0xe8fbff : 0x9fd8ff, 0.48 - i * 0.1, p.x + sx * d, hy + i * 0.08, p.z + sz * d, a, 1.35 * s, 0.62 * s, 0.19 + i * 0.03);
+  }
+  for (var k = 0; k < 5; k++) {
+    var aa = a + rand(-0.45, 0.45);
+    var sp = addSprite(T_SPARK, new THREE.Vector3(p.x + sx * 1.0, hy, p.z + sz * 1.0), rand(0.13, 0.25), 0xbfe9ff, 0.22);
+    sp.userData.vel = new THREE.Vector3(Math.sin(aa) * rand(3.5, 7.5), rand(-0.2, 1.2), Math.cos(aa) * rand(3.5, 7.5));
+    sp.userData.grow = 1.5;
+  }
+}
+/* 돌려차기: 붉은/주황 회오리 링 */
+function kickSpinFx(p, range) {
+  var s = p.giantT > 0 ? 1.35 : 1;
+  var r = (range || 2.6) * 0.6;
+  groundRing(p.x, p.z, r * 0.62, 3.2 * s, 0xff6a2a, 0.46, 0.9);
+  groundRing(p.x, p.z, r * 0.38, 2.4 * s, 0xffb066, 0.36, 0.8);
+  for (var i = 0; i < 10; i++) {
+    var a = (i / 10) * Math.PI * 2 + rand(-0.2, 0.2);
+    var sp = addSprite(T_SPARK, new THREE.Vector3(p.x + Math.sin(a) * r * 0.4, 0.85 + rand(0, 0.45), p.z + Math.cos(a) * r * 0.4), rand(0.18, 0.34), 0xffa060, 0.3);
+    sp.userData.vel = new THREE.Vector3(Math.sin(a + 1.4) * rand(4, 7.5), rand(0.2, 1.4), Math.cos(a + 1.4) * rand(4, 7.5));
+    sp.userData.grow = 1.9;
+  }
+}
+/* 내려찍기: 금빛/보라 지진 충경파 */
+function kickSlamFx(p) {
+  var s = p && p.giantT > 0 ? 1.45 : 1;
+  var x = p ? p.x : 0, z = p && p.z !== undefined ? p.z : 0;
+  groundRing(x, z, 1.05 * s, 3.6 * s, 0xd9a441, 0.5, 0.95);
+  groundRing(x, z, 0.7 * s, 2.6 * s, 0xa678e8, 0.44, 0.9);
+  groundRing(x, z, 0.4 * s, 1.8 * s, 0xfff0c0, 0.32, 1);
+  inkBurst(new THREE.Vector3(x, 0.22, z), 1.9 * s, 0x1a1208);
+  burst(new THREE.Vector3(x, 0.45, z), 1.8 * s, 0xffd9a0);
+  var up = addSprite(T_GLOW, new THREE.Vector3(x, 0.55, z), 2.4 * s, 0xffe6b0, 0.4);
+  up.userData.vel = new THREE.Vector3(0, 3.2, 0);
+  up.userData.grow = 1.5;
+  for (var i = 0; i < 7; i++) {
+    var a = rand(0, Math.PI * 2), rr = rand(0.3, 1.1) * s;
+    var sp = addSprite(T_SPARK, new THREE.Vector3(x + Math.sin(a) * rr, 0.2, z + Math.cos(a) * rr), rand(0.1, 0.22), 0xc9a06a, 0.35, false);
+    sp.userData.vel = new THREE.Vector3(Math.sin(a) * rand(2, 5), rand(2.2, 4.4), Math.cos(a) * rand(2, 5));
+    sp.userData.grow = 0.7;
+  }
+}
+/* 날아차기: 잔상 궤적 */
+function dashStreak(f) {
+  var a = f.faceY || 0;
+  var x = f.x - Math.sin(a) * rand(0.05, 0.5), z = f.z - Math.cos(a) * rand(0.05, 0.5);
+  fxPlane(0xffe0a0, 0.34, x, 0.95 + rand(-0.12, 0.3), z, a, 0.55, 1.35, 0.26);
+}
+/* 기절 표시 */
+function stunFx(x, z, hy) {
+  for (var i = 0; i < 3; i++) {
+    var a = (i / 3) * Math.PI * 2;
+    var sp = addSprite(T_SPARK, new THREE.Vector3(x + Math.sin(a) * 0.32, hy + 0.3, z + Math.cos(a) * 0.32), 0.19, 0xffe066, 0.55);
+    sp.userData.vel = new THREE.Vector3(Math.sin(a) * 0.7, 0.9, Math.cos(a) * 0.7);
+    sp.userData.grow = 1.1;
+  }
+}
+/* 거대화 발동 */
+function giantBurstFx(p) {
+  groundRing(p.x, p.z, 1.5, 3.0, 0xff7a28, 0.55, 0.9);
+  groundRing(p.x, p.z, 1.0, 2.2, 0xffd27a, 0.45, 0.9);
+  var sp = addSprite(T_GLOW, new THREE.Vector3(p.x, 1.5, p.z), 3.4, 0xffa040, 0.45);
+  sp.userData.grow = 1.5;
+  var up = addSprite(T_GLOW, new THREE.Vector3(p.x, 0.4, p.z), 2.2, 0xff6a20, 0.5);
+  up.userData.vel = new THREE.Vector3(0, 4.2, 0);
+  up.userData.grow = 1.2;
+}
+/* 기공탄 폭발 */
+function bombBlastFx(x, z, R) {
+  var y = 0.35;
+  for (var i = 0; i < 3; i++) {
+    groundRing(x, z, (0.6 + i * 0.45) * (R / 4.3), 3.4, i === 0 ? 0xffffff : (i === 1 ? 0x8fe6ff : 0x4fc8ff), 0.5, 0.9 - i * 0.16);
+  }
+  var core = addSprite(T_GLOW, new THREE.Vector3(x, y + 0.5, z), R * 0.9, 0xcdf6ff, 0.3);
+  core.userData.grow = 2.0;
+  burst(new THREE.Vector3(x, y + 0.4, z), 2.4, 0xbfeaff);
+  inkBurst(new THREE.Vector3(x, y + 0.2, z), 2.2, 0x081018);
+  for (var k = 0; k < 14; k++) {
+    var a = rand(0, Math.PI * 2), r0 = rand(0.2, 1.2);
+    var sp = addSprite(T_SPARK, new THREE.Vector3(x + Math.sin(a) * r0, y + rand(0, 0.4), z + Math.cos(a) * r0), rand(0.2, 0.4), k % 3 === 0 ? 0xffffff : 0x9fe8ff, rand(0.25, 0.5));
+    sp.userData.vel = new THREE.Vector3(Math.sin(a) * rand(5, 12), rand(1, 5), Math.cos(a) * rand(5, 12));
+    sp.userData.grow = 1.5;
+  }
+  var col = addSprite(T_GLOW, new THREE.Vector3(x, y + 1.0, z), 2.6, 0xbfeaff, 0.5);
+  col.userData.vel = new THREE.Vector3(0, 5, 0);
+  col.userData.grow = 2.2;
+}
+
 function musouAttack(key) {
   var p = player;
+  if (SKILLDEF[key]) { useSkill(key); return; }
   if (!p || p.ko || G.over) return;
   if (key === 'combo') {
     if (G.ki < 100) { toast('기가 부족하다', '#9fd9c6'); return; }
@@ -6789,7 +7489,8 @@ function musouAttack(key) {
     musouAim();
     p.startAttack('combo', Object.assign({}, MMOVES.combo, { hits: 10 }));
     G.ki = 0;
-    sfxWhoosh(true);
+    sfxWhoosh(true, 'combo');
+    sayLine('combo');
     toast('무쌍난무', '#ffe6a8');
     G.slow = Math.max(G.slow, 0.3);
     flashScreen(0.2);
@@ -6803,8 +7504,10 @@ function musouAttack(key) {
   if (p.canAct()) {
     musouAim();
     if (p.startAttack(key, mv)) {
-      sfxWhoosh(mv.high);
-      if (mv.spin) musouRing(p.x, p.z, 2.6, 0x9fd9c6);
+      if (mv.fx === 'slam') sfxSlamAir();
+      else sfxWhoosh(mv.high, mv.fx);
+      sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
+      if (mv.spin) groundRing(p.x, p.z, 1.0, 2.4, 0xff8a40, 0.34, 0.7);
     }
   }
 }
@@ -6812,6 +7515,8 @@ function musouAttack(key) {
 function musouPlayerImpact(a) {
   var p = player; if (!p) return;
   var mv = a.mv;
+  var giant = p.giantT > 0;
+  var range = mv.range * (giant ? 1.6 : 1);
   var hx = Math.sin(p.faceY), hz = Math.cos(p.faceY);
   var hits = 0;
   for (var i = 0; i < MA.enemies.length; i++) {
@@ -6819,7 +7524,7 @@ function musouPlayerImpact(a) {
     if (!e.active || e.f.ko) continue;
     var dx = e.f.x - p.x, dz = e.f.z - p.z;
     var d = Math.sqrt(dx * dx + dz * dz);
-    if (d > mv.range + 0.55) continue;
+    if (d > range + 0.55) continue;
     if (mv.arc < Math.PI * 1.9) {
       var dot = (dx * hx + dz * hz) / (d || 1);
       if (dot < Math.cos(mv.arc * 0.5)) continue;
@@ -6827,7 +7532,18 @@ function musouPlayerImpact(a) {
     musouHitEnemy(e, mv, false, false);
     hits++;
   }
-  if (mv.kind === 'kick') swooshFree(p, p.faceY, mv.high);
+  /* 기술별 이펙트 */
+  if (mv.fx === 'wind') kickWindFx(p);
+  else if (mv.fx === 'spin') kickSpinFx(p, range);
+  else if (mv.fx === 'slam') kickSlamFx(p);
+  else if (mv.fx === 'dash') { for (var t = 0; t < 3; t++) dashStreak(p); }
+  else if (mv.kind === 'kick') swooshFree(p, p.faceY, mv.high);
+  if (mv.fx === 'slam') {
+    sfxSlamHit();
+    G.shake = Math.max(G.shake, giant ? 0.95 : 0.8);
+    G.hitstop = Math.max(G.hitstop, 0.07);
+    flashScreen(0.12);
+  }
   MA.lastHits = hits;
   if (hits > (MA.maxHits || 0)) MA.maxHits = hits;
   if (hits > 0) {
@@ -6836,16 +7552,22 @@ function musouPlayerImpact(a) {
   }
 }
 
-function musouHitEnemy(e, mv, isCombo, lastHit) {
+function musouHitEnemy(e, mv, isCombo, lastHit, ox, oz) {
   var f = e.f, p = player;
   if (!f || f.ko) return;
-  var dmg = isCombo ? (lastHit ? 14 : 4.5) : mv.dmg;
-  var dx = f.x - p.x, dz = f.z - p.z;
+  var giant = !!(p && p.giantT > 0);
+  var dmg = isCombo ? (lastHit ? 14 : 4.5) : mv.dmg * (giant ? 1.8 : 1);
+  var px = ox === undefined ? p.x : ox, pz = oz === undefined ? p.z : oz;
+  var dx = f.x - px, dz = f.z - pz;
   var d = Math.sqrt(dx * dx + dz * dz) || 0.001;
   var nx = dx / d, nz = dz / d;
   var res = f.takeHit(dmg, { kind: mv.kind || 'kick', kb: 0, hitstun: mv.hitstun || 0.4, push: 0 }, 0);
   if (res === 'none') return;
-  var knock = isCombo ? (lastHit ? 9 : 1.4) : (mv.knock || 4.5);
+  if (mv.stun && f.state === 'hurt') {
+    f.hurtDur = mv.stun * (giant ? 1.15 : 1);
+    stunFx(f.x, f.z, e.kind === 'boss' ? 1.7 : 1.3);
+  }
+  var knock = isCombo ? (lastHit ? 9 : 1.4) : (mv.knock || 4.5) * (giant ? 1.25 : 1);
   f.vx += nx * knock * 0.55;
   f.vz += nz * knock;
   var hy = e.kind === 'boss' ? 1.55 : 1.2;
@@ -6924,6 +7646,14 @@ function musouEnemyStrike(f, mv) {
   var dx = p.x - f.x, dz = p.z - f.z;
   var d = Math.sqrt(dx * dx + dz * dz);
   if (d > (mv.range || 2.2) + 0.55) return;
+  /* 금강불괴: 피해 0 · 경직/넉백 면역 */
+  if (p.invulnT > 0) {
+    var hp0 = new THREE.Vector3((p.x + f.x) / 2, 1.3, (p.z + f.z) / 2);
+    burst(hp0, 0.7, 0xffe08a);
+    floatDamage(hp0, '무적', 'block');
+    sfxShieldPing();
+    return;
+  }
   var res = p.takeHit(mv.dmg, { kind: mv.kind || 'kick', kb: 0.3, hitstun: 0.26, push: 0.9 }, 0);
   if (res === 'none') return;
   var hp = new THREE.Vector3((p.x + f.x) / 2, 1.2, (p.z + f.z) / 2);
@@ -6935,6 +7665,7 @@ function musouEnemyStrike(f, mv) {
   G.combo = 0; hideCombo();
   $('vig').style.opacity = 0.5;
   MA.vigT = 0.32;
+  if (res !== 'block') sayLine('hurt');
   if (p.ko) musouGameOver();
 }
 
@@ -6943,6 +7674,7 @@ function musouGameOver() {
   G.over = true; G.resultT = 1.7;
   G.slow = 0.7; G.shake = 0.9;
   sfxKO(); flashScreen(0.5);
+  sayLine('ko');
   toast('쓰러졌다…', '#ff9a9a');
 }
 
@@ -7041,6 +7773,30 @@ function updateMusou(sdt, rawDt) {
   if (!p) return;
   MA.t += rawDt;
 
+  /* 스킬 타이머 */
+  if (p.giantT > 0) {
+    p.giantT -= sdt;
+    if (p.giantT <= 0) { p.giantT = 0; endGiant(); }
+  }
+  if (p.invulnT > 0) {
+    p.invulnT -= sdt;
+    if (p.invulnT <= 0) {
+      p.invulnT = 0;
+      if (MSK.shield) MSK.shield.visible = false;
+    }
+  }
+  for (var sk in SKILLDEF) {
+    if (MSK.cd[sk] > 0) { MSK.cd[sk] -= sdt; if (MSK.cd[sk] < 0) MSK.cd[sk] = 0; }
+  }
+  updateSkillUi();
+  updateBombs(sdt);
+  if (MSK.shield && MSK.shield.visible) {
+    MSK.shield.scale.setScalar(p.giantT > 0 ? 1.7 : 1);
+    MSK.shieldCore.scale.setScalar(1 + Math.sin(G.t * 7) * 0.035);
+    MSK.shieldCore.material.opacity = 0.13 + Math.abs(Math.sin(G.t * 4)) * 0.12;
+    MSK.shieldRing.rotation.z += sdt * 1.8;
+  }
+
   if (G.over && G.resultT > 0) {
     G.resultT -= rawDt;
     if (G.resultT <= 0) { musouShowResult(); return; }
@@ -7081,6 +7837,11 @@ function updateMusou(sdt, rawDt) {
   }
 
   p.update(sdt);
+  /* 날아차기 잔상 궤적 */
+  if (p.attack && p.attack.mv.fx === 'dash') {
+    MSK.dashT -= sdt;
+    if (MSK.dashT <= 0) { MSK.dashT = 0.032; dashStreak(p); }
+  }
   /* 공격 입력 버퍼 */
   if (MABUF.key) {
     MABUF.t -= rawDt;
@@ -7246,7 +8007,7 @@ TK.musouInfo = function () {
   var alive = [], i;
   for (i = 0; i < MA.enemies.length; i++) {
     var e = MA.enemies[i];
-    if (e.active) alive.push({ k: e.kind, hp: Math.round(e.f.hp), ko: !!e.f.ko, x: +e.f.x.toFixed(2), z: +e.f.z.toFixed(2) });
+    if (e.active) alive.push({ k: e.kind, hp: Math.round(e.f.hp), ko: !!e.f.ko, x: +e.f.x.toFixed(2), z: +e.f.z.toFixed(2), st: e.f.state, hurt: +(e.f.hurtDur || 0).toFixed(2) });
   }
   return {
     mode: G.mode, screen: G.screen, running: G.running, over: G.over,
@@ -7260,8 +8021,40 @@ TK.musouInfo = function () {
     state: player ? player.state : null, hp: player ? Math.round(player.hp) : null,
     combo: G.combo, maxCombo: G.maxCombo, ki: G.ki, dmg: Math.round(G.dmgDealt),
     stick: { x: +MA.stick.x.toFixed(2), z: +MA.stick.z.toFixed(2), mag: +MA.stick.mag.toFixed(2) },
-    fx: fx.length, camY: +camera.position.y.toFixed(2), camZ: +camera.position.z.toFixed(2)
+    fx: fx.length, camY: +camera.position.y.toFixed(2), camZ: +camera.position.z.toFixed(2),
+    skills: {
+      cd: { giant: +MSK.cd.giant.toFixed(1), bomb: +MSK.cd.bomb.toFixed(1), invincible: +MSK.cd.invincible.toFixed(1) },
+      giantT: player ? +(player.giantT || 0).toFixed(1) : 0,
+      invulnT: player ? +(player.invulnT || 0).toFixed(1) : 0,
+      scale: player ? +player.model.scale.x.toFixed(2) : null,
+      bombs: MSK.bombs.length,
+      shield: !!(MSK.shield && MSK.shield.visible)
+    },
+    sfx: (window.__TK_SFX || []).slice(-12),
+    vox: (window.__TK_VOX || []).slice(-8)
   };
+};
+TK.skill = function (k) { useSkill(k); return TK.musouInfo().skills; };
+TK.forceSpawn = function (kind) {
+  kind = kind === 'boss' ? 'boss' : 'grunt';
+  for (var i = 0; i < MA.enemies.length; i++) {
+    var e = MA.enemies[i];
+    if (!e.active && e.kind === kind) { musouSpawn(e, kind); return true; }
+  }
+  return false;
+};
+TK.teleport = function (x, z) {
+  if (!player) return null;
+  player.x = clamp(x, ARENA.minX, ARENA.maxX);
+  player.z = clamp(z, ARENA.minZ, ARENA.maxZ);
+  player.group.position.set(player.x, 0, player.z);
+  return { x: +player.x.toFixed(2), z: +player.z.toFixed(2) };
+};
+TK.hitPlayer = function (dmg) {
+  if (!player) return null;
+  var before = player.hp;
+  musouEnemyStrike({ x: player.x, z: player.z - 1.0 }, { dmg: dmg || 10, kind: 'kick', range: 6 });
+  return { before: Math.round(before), after: Math.round(player.hp), invuln: (player.invulnT || 0) > 0 };
 };
 TK.setStick = function (x, z) {
   var m = Math.sqrt(x * x + z * z);

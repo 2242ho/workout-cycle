@@ -281,6 +281,99 @@ window.addEventListener("unhandledrejection", function(e){
     .stage{flex:1;flex-direction:column;text-align:center;gap:4px}
     .stage .nm span{display:none}
   }
+
+  /* ---------- 연타 단계 표시 · 기술 컷인 ---------- */
+  #comboFx{font-family:"Black Han Sans",Pretendard,sans-serif;font-size:15px;letter-spacing:.04em;
+    color:#ffd7a0;opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s;
+    text-shadow:0 0 14px rgba(255,150,60,.85),0 2px 0 #3a1a00;margin-bottom:1px}
+  #comboFx.on{opacity:1;transform:translateY(0)}
+  #comboFx.st2{color:#bfeaff;text-shadow:0 0 16px rgba(90,200,255,.9),0 2px 0 #001a2a}
+  #comboFx.st3{color:#ffe9b0;text-shadow:0 0 22px rgba(255,190,90,.95),0 2px 0 #2a1400}
+  #cutin{position:absolute;left:0;right:0;top:23%;text-align:center;pointer-events:none;opacity:0;z-index:16}
+  #cutin.on{animation:cutinPop 1.15s cubic-bezier(.2,.9,.25,1) forwards}
+  #cutin span{display:inline-block;font-family:"Black Han Sans",Pretendard,sans-serif;
+    font-size:min(9vw,44px);letter-spacing:.02em;color:#fff6dc;padding:5px 22px;
+    border-top:2px solid rgba(255,220,150,.75);border-bottom:2px solid rgba(255,220,150,.75);
+    background:linear-gradient(90deg,rgba(120,20,10,0),rgba(140,26,10,.6),rgba(120,20,10,0));
+    text-shadow:0 0 26px rgba(255,150,60,.95),0 0 12px rgba(255,90,40,.8),0 3px 0 rgba(0,0,0,.5)}
+  @keyframes cutinPop{
+    0%{opacity:0;transform:scale(1.28)}
+    12%{opacity:1;transform:scale(1)}
+    78%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(1.05)}
+  }
+  #landBtn{position:absolute;top:calc(env(safe-area-inset-top) + 62px);right:46px;height:32px;min-width:32px;padding:0 9px;
+    border-radius:16px;border:1px solid var(--line);background:rgba(6,8,12,.55);color:var(--gold2);
+    font-size:10px;letter-spacing:.04em;display:none;align-items:center;justify-content:center;z-index:15;cursor:pointer}
+  #landBtn.on{display:flex}
+  #toast.long.show{animation-duration:1.5s}
+
+  /* ---------- 모바일 가로 모드 (짧은 높이) ---------- */
+  @media (orientation: landscape) and (max-height: 560px){
+    #hud{padding:calc(env(safe-area-inset-top) + 3px) 14px 0;gap:6px}
+    .hpname{font-size:9px;letter-spacing:.1em;margin-bottom:1px}
+    .hpname b{font-size:12px}
+    .hpname .tag{font-size:8px;letter-spacing:.12em}
+    .hpbar{height:7px}
+    #stageChip{margin-top:0;padding:1px 8px;font-size:8px;letter-spacing:.12em}
+    #stageChip b{font-size:9px}
+    #pad{padding:0 14px calc(env(safe-area-inset-bottom) + 6px);gap:8px;align-items:flex-end}
+    #pad .side{gap:7px;align-items:flex-end}
+    #pad .side.right{flex-direction:row;align-items:flex-end;gap:7px}
+    .btn.move{width:44px;height:44px;font-size:14px}
+    .btn.block{width:48px;height:48px}
+    .btn.block .em{font-size:16px}
+    .btn.atk{width:48px;height:48px;font-size:9px}
+    .btn.atk .em{font-size:14px;margin-bottom:0}
+    .atkGrid{grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:5px}
+    .btn.combo{height:34px;border-radius:17px;font-size:9px;gap:4px;align-self:center}
+    .btn.combo .num{font-size:12px}
+    #skillWrap{flex-direction:row;gap:5px;align-items:center}
+    .btn.skill{width:40px;height:40px}
+    .btn.skill .em{font-size:13px}
+    .btn.skill small{font-size:7px}
+    .btn.skill .cdTxt{font-size:12px}
+    #kiWrap{width:104px;gap:4px}
+    #kiBar{height:5px}
+    #kiTxt{font-size:8px}
+    #stick{width:104px;height:104px;left:12px;bottom:calc(env(safe-area-inset-bottom) + 10px)}
+    #stick .sring{inset:10px}
+    #stick .knob{width:46px;height:46px;margin:-23px 0 0 -23px}
+    #stick .slbl{bottom:-12px;font-size:8px}
+    #pauseBtn{top:calc(env(safe-area-inset-top) + 34px);right:8px;width:26px;height:26px;font-size:11px}
+    #landBtn{top:calc(env(safe-area-inset-top) + 34px);right:38px;height:26px;min-width:26px;padding:0 6px;font-size:9px;border-radius:13px}
+    #comboWrap{top:31%;right:14px}
+    #comboNum{font-size:36px}
+    #comboTxt{font-size:9px;letter-spacing:.2em}
+    #comboFx{font-size:11px}
+    #mhud{top:calc(env(safe-area-inset-top) + 2px);right:70px}
+    #mhud .mkoNum{font-size:26px}
+    #mhud .mwave{font-size:8px}
+    #toast{font-size:20px}
+    #cutin{top:20%}
+    #cutin span{font-size:min(6vw,32px);padding:3px 16px}
+    .ov{padding:calc(env(safe-area-inset-top) + 6px) 16px calc(env(safe-area-inset-bottom) + 6px);overflow-y:auto}
+    .panel{width:min(560px,100%)}
+    .brand{font-size:min(7vw,30px)}
+    .seal{width:34px;height:34px;font-size:13px;margin-bottom:5px}
+    .sub{font-size:9px;letter-spacing:.3em;margin-top:3px}
+    .modes{margin-top:9px}
+    .modes + .stages{margin-top:7px}
+    .stages{margin:8px 0 6px;gap:6px}
+    .stage{padding:5px 9px;gap:7px}
+    .stage .no{font-size:15px;min-width:20px}
+    .stage .nm{font-size:12px}
+    .record{margin-bottom:6px;font-size:10px}
+    .cta{padding:9px;font-size:14px}
+    .ghost{padding:8px;font-size:11px;margin-top:6px}
+    .hint{margin-top:5px;font-size:9px;line-height:1.45}
+    .modes.gender{margin-top:7px}
+    .card .cname{font-size:min(6vw,26px)}
+    .card .vs{margin-top:8px}
+    .card .foe{font-size:16px}
+    .result .word{font-size:min(9vw,38px)}
+    .result .stat{margin:10px 0 12px}
+  }
 </style>
 </head>
 <body>
@@ -299,13 +392,14 @@ window.addEventListener("unhandledrejection", function(e){
     </div>
   </div>
 
-  <div id="comboWrap"><div id="comboNum">0</div><div id="comboTxt">연타</div></div>
+  <div id="comboWrap"><div id="comboFx"></div><div id="comboNum">0</div><div id="comboTxt">연타</div></div>
   <div id="mhud">
     <div class="mko">KO</div>
     <div class="mkoNum" id="koCount">0</div>
     <div class="mwave" id="waveTxt">무쌍 난전</div>
   </div>
   <div id="toast"></div>
+  <div id="cutin"><span id="cutinTxt"></span></div>
   <div id="dmgLayer"></div>
   <div id="flash"></div>
   <div id="vig"></div>
@@ -335,6 +429,7 @@ window.addEventListener("unhandledrejection", function(e){
   <div id="stick"><div class="sring"></div><div class="knob" id="stickKnob"></div><div class="slbl">이동</div></div>
 
   <button id="pauseBtn">❚❚</button>
+  <button id="landBtn" aria-label="가로 화면">⛶ 가로</button>
 
   <!-- 타이틀 -->
   <div class="ov on" id="ovTitle">
@@ -353,14 +448,17 @@ window.addEventListener("unhandledrejection", function(e){
       <div class="stages" id="stageList"></div>
       <div class="record">최고 콤보 <b id="recCombo">0</b>단 &nbsp;·&nbsp; 클리어 <b id="recClear">0</b>/3 &nbsp;·&nbsp; 최다 KO <b id="recKo">0</b></div>
       <button class="cta" id="btnStart">수련 시작</button>
+      <button class="cta ghost" id="btnTitleLand">⛶ 가로 / 전체 화면</button>
       <div class="hint" id="hintDuel">
         ◀ ▶ 이동 · 🛡️ 막기 · <b style="color:#f6d98a">정권 / 발차기 / 나래차기</b><br>
         기를 모아 <b style="color:#f6d98a">10단 콤보</b>를 터뜨려라<br>
+        <span style="color:#ffcf8a">커맨드</span> 정권+발차기+발차기 = 🔥 태극 폭풍각 · 정권+정권+나래차기 = ⚡ 비연 삼연각<br>
         PC: ←→ 이동 · ↓ 막기 · J 정권 · K 발차기 · L 나래차기 · U 10단 · Esc 일시정지
       </div>
       <div class="hint" id="hintMusou" style="display:none">
         조이스틱·WASD·방향키로 사방 이동 · 공격은 가까운 적을 자동 조준<br>
         정권 연타 · 발차기 회오리 · 나래차기 2연타<br>
+        <span style="color:#ffcf8a">커맨드</span> 정권+발차기+발차기 = 🔥 태극 폭풍각 · 정권+정권+나래차기 = ⚡ 비연 삼연각<br>
         스킬 <b style="color:#f6d98a">거대화 · 기공탄 · 금강불괴</b> (Z X C)<br>
         PC: WASD 이동 · J 정권 · K 발차기 · L 나래차기 · U 무쌍난무 · Z X C 스킬
       </div>
@@ -414,9 +512,10 @@ window.addEventListener("unhandledrejection", function(e){
       <div class="stages" style="margin-top:20px">
         <button class="stage" id="btnResume"><span class="no">▶</span><span class="nm">계속하기</span></button>
         <button class="stage" id="btnSound"><span class="no">🔊</span><span class="nm" id="soundLabel">소리 끄기</span></button>
+        <button class="stage" id="btnPauseLand"><span class="no">⛶</span><span class="nm">가로 / 전체 화면</span></button>
         <button class="stage" id="btnQuit"><span class="no">↩</span><span class="nm">처음으로</span></button>
       </div>
-      <div class="hint">기록은 이 기기에 저장됩니다</div>
+      <div class="hint">커맨드: 정권+발차기+발차기 = 🔥 태극 폭풍각 · 정권+정권+나래차기(또는 정권+나래차기) = ⚡ 비연 삼연각<br>기록은 이 기기에 저장됩니다</div>
     </div>
   </div>
 
@@ -5525,6 +5624,394 @@ function updateFx(dt) {
   }
 }
 
+/* ============================================================
+   연타 단계 이펙트 · 커맨드 연계기
+   🔥 불꽃(3연타) → ⚡ 번개(6연타) → 🌪️ 회오리(10연타)
+   ============================================================ */
+var cfx = [];
+var CFXT = 0;
+var UPV = new THREE.Vector3(0, 1, 0);
+
+function cfxAdd(obj, life, upd) {
+  obj.userData = { t: 0, life: life, upd: upd };
+  scene.add(obj); cfx.push(obj);
+  return obj;
+}
+function cfxClear() {
+  for (var i = 0; i < cfx.length; i++) cfxDispose(cfx[i]);
+  cfx.length = 0;
+}
+function cfxDispose(o) {
+  scene.remove(o);
+  o.traverse(function (m) {
+    if (m.isSprite) { if (m.material) m.material.dispose(); return; }
+    if (m.isMesh) {
+      if (m.geometry) m.geometry.dispose();
+      if (m.material) m.material.dispose();
+    }
+  });
+}
+function updateCfx(dt) {
+  for (var i = cfx.length - 1; i >= 0; i--) {
+    var o = cfx[i], u = o.userData;
+    u.t += dt;
+    var k = u.t / u.life;
+    if (k >= 1) { cfxDispose(o); cfx.splice(i, 1); continue; }
+    u.upd(o, k, dt);
+  }
+}
+
+/* 두 점을 잇는 가는 원기둥 (번개 줄기) */
+function tubeFX(a, b, r, mat) {
+  var d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, Math.max(0.004, len), 5, 1, false), mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(UPV, d.normalize());
+  return m;
+}
+function boltMat(col, op) {
+  return new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op === undefined ? 0.95 : op, blending: THREE.AdditiveBlending, depthWrite: false });
+}
+
+/* 🔥 불꽃: 주황·적색 화염 스파크 + 불꽃 충격파 링 */
+function fxFlame(pos, power) {
+  power = power || 1;
+  var n = 9 + Math.round(6 * power);
+  if (fx.length > 150) n = Math.min(n, 4);
+  for (var i = 0; i < n; i++) {
+    var s = addSprite(T_SPARK,
+      pos.clone().add(new THREE.Vector3(rand(-0.15, 0.15), rand(-0.15, 0.18), rand(-0.13, 0.13))),
+      rand(0.18, 0.40) * power,
+      i % 3 === 0 ? 0xff4a18 : (i % 3 === 1 ? 0xff9a2a : 0xffd070),
+      rand(0.24, 0.5));
+    s.userData.vel = new THREE.Vector3(rand(-2.2, 2.2) * power, rand(0.6, 3.4) * power, rand(-2.2, 2.2) * power);
+    s.userData.grow = 1.9;
+  }
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 26),
+    new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ring.position.copy(pos);
+  ring.lookAt(camera.position);
+  cfxAdd(ring, 0.34, function (o, k) {
+    o.scale.setScalar(0.6 + k * 3.4);
+    o.material.opacity = (1 - k) * 0.9;
+    o.lookAt(camera.position);
+  });
+  var core = addSprite(T_GLOW, pos.clone(), 0.62 * power, 0xffa040, 0.16);
+  core.userData.grow = 2.4;
+}
+
+/* ⚡ 번개: 시안·노랑 지그재그 볼트 + 전격 스파크 */
+function fxBolt(pos, power) {
+  power = power || 1;
+  var cnt = Math.random() < 0.5 ? 2 : 3;
+  for (var b = 0; b < cnt; b++) {
+    var g = new THREE.Group();
+    var ang = rand(0, Math.PI * 2);
+    var dirv = new THREE.Vector3(Math.cos(ang) * rand(0.35, 1.0), rand(0.5, 1.15), Math.sin(ang) * rand(0.35, 1.0)).normalize();
+    var cur = pos.clone().add(new THREE.Vector3(rand(-0.1, 0.1), rand(-0.1, 0.12), rand(-0.1, 0.1)));
+    var len = rand(0.95, 1.75) * power, segs = 5;
+    var mat = boltMat(Math.random() < 0.5 ? 0x8ff0ff : 0xffe066, 0.95);
+    for (var s = 0; s < segs; s++) {
+      var nx = cur.clone().addScaledVector(dirv, len / segs)
+        .add(new THREE.Vector3(rand(-0.17, 0.17), rand(-0.17, 0.17), rand(-0.17, 0.17)));
+      g.add(tubeFX(cur, nx, (0.014 + Math.random() * 0.013) * Math.min(1.4, power), mat));
+      cur = nx;
+    }
+    cfxAdd(g, rand(0.18, 0.3), function (o, k) {
+      o.traverse(function (m) { if (m.material) m.material.opacity = (1 - k) * (0.55 + Math.random() * 0.45); });
+    });
+  }
+  var fl = addSprite(T_GLOW, pos.clone(), 1.15 * power, 0xbfefff, 0.14);
+  fl.userData.grow = 2.0;
+  for (var i = 0; i < 6; i++) {
+    var sp = addSprite(T_SPARK, pos.clone().add(new THREE.Vector3(rand(-0.1, 0.1), rand(-0.1, 0.1), rand(-0.1, 0.1))),
+      rand(0.13, 0.26), i % 2 ? 0xfff2a0 : 0x9fe8ff, rand(0.16, 0.32));
+    sp.userData.vel = new THREE.Vector3(rand(-3.4, 3.4), rand(-0.8, 2.8), rand(-3.4, 3.4));
+    sp.userData.grow = 1.6;
+  }
+}
+
+/* 🌪️ 회오리: 상승하는 소용돌이 링 + 바람 기둥 */
+function fxVortex(pos, power) {
+  power = power || 1;
+  var g = new THREE.Group();
+  g.position.copy(pos);
+  var cols = [0xffd27a, 0xff9a3a, 0x9fd8ff, 0xffeec0];
+  for (var i = 0; i < 4; i++) {
+    var t = new THREE.Mesh(new THREE.TorusGeometry((0.42 + i * 0.15) * power, 0.032 * power, 6, 30),
+      new THREE.MeshBasicMaterial({ color: cols[i], transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    t.rotation.x = Math.PI / 2;
+    t.position.y = -0.45 + i * 0.2;
+    t.userData.baseY = t.position.y;
+    t.userData.sp = 1.5 + i * 0.55;
+    t.userData.tier = 1;
+    g.add(t);
+  }
+  var col = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * power, 0.66 * power, 2.1 * power, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  col.position.y = 0.55; col.userData.tier = 2;
+  g.add(col);
+  cfxAdd(g, 0.85, function (o, k, dt) {
+    o.rotation.y += dt * 9;
+    for (var c = 0; c < o.children.length; c++) {
+      var m = o.children[c];
+      if (m.userData.tier === 1) {
+        m.position.y = m.userData.baseY + k * 1.95;
+        m.rotation.z += dt * m.userData.sp * 2.0;
+        m.scale.setScalar(1 + k * 0.75);
+        m.material.opacity = (1 - k) * 0.9;
+      } else {
+        m.rotation.y -= dt * 5;
+        m.material.opacity = (1 - k) * 0.22;
+      }
+    }
+  });
+  for (var s = 0; s < 14; s++) {
+    var aa = (s / 14) * Math.PI * 2, r2 = rand(0.34, 0.72) * power;
+    var sp = addSprite(T_SPARK,
+      pos.clone().add(new THREE.Vector3(Math.sin(aa) * r2, rand(-0.3, 0.4), Math.cos(aa) * r2)),
+      rand(0.14, 0.26), s % 3 === 0 ? 0x9fd8ff : 0xffd080, rand(0.34, 0.6));
+    sp.userData.vel = new THREE.Vector3(Math.sin(aa + 1.5) * 1.6, rand(3.0, 5.2), Math.cos(aa + 1.5) * 1.6);
+    sp.userData.grow = 1.2;
+  }
+}
+
+/* 콤보 수에 따른 단계 이펙트 */
+function comboHitFx(pos, n) {
+  if (n < 3) return;
+  var now = performance.now();
+  var gap = n >= 10 ? 150 : (n >= 6 ? 110 : 85);
+  if (now - CFXT < gap) return;
+  CFXT = now;
+  var power = n >= 10 ? 1.25 : (n >= 6 ? 1.05 : 0.95);
+  fxFlame(pos, power);
+  if (n >= 6) fxBolt(pos, power);
+  if (n >= 10) fxVortex(pos, power);
+}
+
+/* 콤보 오라 (단계마다 색·회전·크기 상승) */
+var ARO = { ring: null, ring2: null, tier: 0 };
+function ensureComboAura() {
+  if (ARO.ring && ARO.ring.parent) return ARO.ring;
+  var r = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.02, 6, 40),
+    new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  r.rotation.x = Math.PI / 2; r.visible = false;
+  scene.add(r); ARO.ring = r;
+  var r2 = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.014, 6, 44),
+    new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  r2.rotation.x = Math.PI / 2; r2.visible = false;
+  scene.add(r2); ARO.ring2 = r2;
+  return r;
+}
+function setComboStage(n) {
+  var tier = n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0;
+  ARO.tier = tier;
+  var box = $('comboFx');
+  if (box) {
+    box.classList.toggle('on', tier > 0);
+    box.classList.toggle('st2', tier === 2);
+    box.classList.toggle('st3', tier === 3);
+    box.textContent = tier === 3 ? '🌪️ 회오리' : tier === 2 ? '⚡ 번개' : tier === 1 ? '🔥 불꽃' : '';
+  }
+  ensureComboAura();
+  var c = tier === 3 ? 0xffd070 : tier === 2 ? 0x8fe0ff : 0xff8a2a;
+  [ARO.ring, ARO.ring2].forEach(function (o) {
+    if (!o) return;
+    o.material.color.set(c);
+    o.material.color.convertSRGBToLinear();
+  });
+}
+function updateComboAura(dt) {
+  if (!ARO.ring) return;
+  var on = ARO.tier > 0 && !!player && G.running && !G.over && !player.ko;
+  ARO.ring.visible = on; ARO.ring2.visible = on;
+  if (!on) return;
+  var gs = player.giantT > 0 ? 1.7 : 1;
+  ARO.ring.position.set(player.x, 0.95 * gs, player.z || 0);
+  ARO.ring2.position.set(player.x, 0.56 * gs, player.z || 0);
+  ARO.ring.scale.setScalar((1 + (ARO.tier - 1) * 0.16) * gs);
+  ARO.ring2.scale.setScalar((1 + (ARO.tier - 1) * 0.22) * gs);
+  ARO.ring.rotation.z += dt * (1.6 + ARO.tier * 1.9);
+  ARO.ring2.rotation.z -= dt * (1.2 + ARO.tier * 1.6);
+  var pulse = 0.5 + Math.sin(G.t * 9) * 0.18;
+  ARO.ring.material.opacity = 0.34 + 0.5 * pulse;
+  ARO.ring2.material.opacity = 0.18 + 0.34 * pulse;
+}
+
+/* ---------- 특수 연계기 이펙트 ---------- */
+/* 태극 폭풍각: 붉고 푸른 태극 회오리 360도 */
+function taegukBurstFx(p, giant) {
+  var s = giant ? 1.5 : 1;
+  var x = p.x, z = p.z || 0;
+  groundRing(x, z, 1.0 * s, 4.6 * s, 0x2f5bd0, 0.6, 0.9);
+  groundRing(x, z, 1.6 * s, 3.6 * s, 0xc4202a, 0.55, 0.85);
+  groundRing(x, z, 0.55 * s, 2.2 * s, 0xffe6b0, 0.42, 1);
+  for (var i = 0; i < 14; i++) {
+    var a = (i / 14) * Math.PI * 2;
+    var sp = addSprite(T_SPARK,
+      new THREE.Vector3(x + Math.sin(a) * 0.85 * s, rand(0.6, 1.5) * s, z + Math.cos(a) * 0.85 * s),
+      rand(0.24, 0.44) * s, i % 2 ? 0xff7a2a : 0x9fd0ff, rand(0.3, 0.5));
+    sp.userData.vel = new THREE.Vector3(Math.sin(a) * rand(4, 8), rand(0.6, 2.4), Math.cos(a) * rand(4, 8));
+    sp.userData.grow = 1.8;
+  }
+  var chest = new THREE.Vector3(x, 1.15 * s, z);
+  fxBolt(chest, 1.2 * s);
+  fxVortex(new THREE.Vector3(x, 0.55 * s, z), 1.2 * s);
+  /* 태극 두 겹 소용돌이 */
+  var g = new THREE.Group();
+  g.position.set(x, 1.0 * s, z);
+  [0xc4202a, 0x2f5bd0].forEach(function (c, i2) {
+    var t = new THREE.Mesh(new THREE.TorusGeometry((0.68 + i2 * 0.13) * s, 0.045 * s, 8, 34),
+      new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    t.rotation.set(Math.PI / 2 + (i2 ? 0.45 : -0.45), i2 * 1.3, 0);
+    t.userData.dir = i2 ? -1 : 1;
+    g.add(t);
+  });
+  cfxAdd(g, 0.78, function (o, k, dt) {
+    o.rotation.y += dt * 11;
+    o.scale.setScalar(1 + k * 2.4);
+    for (var j = 0; j < o.children.length; j++) {
+      var c2 = o.children[j];
+      c2.rotation.z += dt * 6 * c2.userData.dir;
+      c2.material.opacity = (1 - k) * 0.9;
+    }
+  });
+  var core = addSprite(T_GLOW, chest, 3.0 * s, 0xffd8a0, 0.4);
+  core.userData.grow = 1.8;
+  G.shake = Math.max(G.shake, 0.85);
+  flashScreen(0.34);
+}
+
+/* 비연 삼연각: 번개 잔상 + 초고속 3연타 */
+function biyeonHitFx(p, big) {
+  var x = p.x, z = p.z || 0;
+  var faceY = p.faceY === undefined ? (p.facing > 0 ? Math.PI / 2 : -Math.PI / 2) : p.faceY;
+  fxBolt(new THREE.Vector3(x, 1.15, z), big ? 1.25 : 0.9);
+  for (var i = 0; i < (big ? 4 : 2); i++) {
+    fxPlane(0x9fe8ff, 0.34, x - Math.sin(faceY) * rand(0.05, 0.7), 0.9 + rand(-0.2, 0.5), z - Math.cos(faceY) * rand(0.05, 0.7),
+      faceY, 0.5, 1.5, 0.24);
+  }
+  if (big) {
+    groundRing(x, z, 0.8, 3.0, 0x8fe4ff, 0.4, 0.85);
+    var c = addSprite(T_GLOW, new THREE.Vector3(x, 1.15, z), 1.6, 0xbfeeff, 0.26);
+    c.userData.grow = 2.0;
+  }
+}
+
+/* ---------- 철권식 커맨드 연계기 ---------- */
+var CMD = { buf: [], pending: null, pendT: 0, lastKey: '', lastT: 0, count: 0 };
+var CMD_WINDOW = 1100;
+function cmdPush(a) {
+  var now = performance.now();
+  CMD.buf.push({ a: a, t: now });
+  while (CMD.buf.length && now - CMD.buf[0].t > CMD_WINDOW) CMD.buf.shift();
+  if (CMD.buf.length > 4) CMD.buf.shift();
+  var seq = CMD.buf.map(function (x) { return x.a; }).join(',');
+  var out = null;
+  if (/(^|,)punch,kick,kick$/.test(seq)) out = 'taeguk';
+  else if (/(^|,)punch,punch,narae$/.test(seq)) out = 'biyeon';
+  else if (/(^|,)punch,narae$/.test(seq)) out = 'biyeon';
+  if (out) {
+    CMD.buf.length = 0;
+    CMD.pending = out;
+    CMD.pendT = now;
+  }
+  return out;
+}
+function specialName(k) { return k === 'taeguk' ? '🔥 태극 폭풍각' : '⚡ 비연 삼연각'; }
+function showCutin(k) {
+  var el = $('cutin'), tx = $('cutinTxt');
+  if (!el || !tx) return;
+  tx.textContent = specialName(k) + '!';
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.classList.add('on');
+}
+function doSpecial() {
+  var k = CMD.pending;
+  if (!k) return false;
+  if (!player || player.ko || G.over || !G.running || G.paused) { CMD.pending = null; return false; }
+  if (performance.now() - CMD.pendT > 1500) { CMD.pending = null; return false; }
+  if (!player.canAct()) return false;
+  CMD.pending = null;
+  var mv = G.mode === 'musou' ? MMOVES[k] : MOVES[k];
+  if (!mv) return false;
+  player.blocking = false; player.spin = 0; player.attack = null;
+  player.setState('idle');
+  if (G.mode === 'musou') musouAim();
+  if (!player.startAttack(k, mv)) return false;
+  CMD.lastKey = k; CMD.lastT = performance.now(); CMD.count++;
+  showCutin(k);
+  sfxWhoosh(true, 'combo');
+  sfxSpecial(k);
+  sayLine('combo');
+  G.slow = Math.max(G.slow, 0.4);
+  G.shake = Math.max(G.shake, 0.4);
+  flashScreen(0.26);
+  return true;
+}
+function sfxSpecial(k) {
+  try {
+    sfxBoom();
+    sfxHit(1.5, 'kick');
+    if (k === 'taeguk') sfxCombo(12);
+    sfxLog('special-' + k);
+  } catch (e) {}
+}
+function resetCmd() { CMD.buf.length = 0; CMD.pending = null; setComboStage(0); }
+
+/* ---------- 가로 / 전체 화면 ---------- */
+function isCompactView() {
+  return window.innerHeight <= 560 && window.innerWidth > window.innerHeight;
+}
+function toastLong(txt, color) {
+  var t = $('toast');
+  if (!t) return;
+  t.classList.add('long');
+  toast(txt, color);
+  clearTimeout(toastLong._t);
+  toastLong._t = setTimeout(function () { t.classList.remove('long'); }, 1700);
+}
+function lockOrient() {
+  var so = window.screen && screen.orientation;
+  var pr = null;
+  if (so && so.lock) {
+    try { pr = so.lock('landscape'); } catch (e) { pr = null; }
+  }
+  if (pr && pr.then) {
+    pr.then(function () {
+      toastLong('가로 모드 · 기기를 눕혀 주세요', '#f6d98a');
+      setTimeout(resize, 260);
+    }).catch(function () {
+      toastLong('가로 고정은 이 브라우저가 막습니다 · 기기를 돌려 주세요', '#f6d98a');
+    });
+  } else {
+    toastLong('가로 고정은 이 브라우저가 막습니다 · 기기를 돌려 주세요', '#f6d98a');
+  }
+}
+function goLandscape() {
+  audioInit();
+  if (AC && AC.state === 'suspended') AC.resume();
+  var de = document.documentElement;
+  var ch = null;
+  try {
+    if (!document.fullscreenElement) {
+      if (de.requestFullscreen) ch = de.requestFullscreen({ navigationUI: 'hide' });
+      else if (de.webkitRequestFullscreen) { de.webkitRequestFullscreen(); }
+    }
+  } catch (e) { ch = null; }
+  if (ch && ch.then) {
+    ch.then(function () {
+      lockOrient();
+      setTimeout(resize, 220);
+    }).catch(function () {
+      lockOrient();
+    });
+  } else {
+    lockOrient();
+  }
+}
+
 /* ---------- 오디오 ---------- */
 var AC = null, master = null, muted = false;
 var AUX = { sat: null, comp: null, conv: null, revSend: null, revWet: null };
@@ -6211,7 +6698,23 @@ var MOVES = {
   round: { clip: 'round', speed: 1.25, impact: 0.36, total: 0.80, dmg: 12, range: 1.85, kind: 'kick', kb: 0.28, hitstun: 0.44, ki: 15, high: true, spin: true, fx: 'spin' },
   flying: { clip: 'flying', speed: 1.15, impact: 0.34, total: 0.64, dmg: 16, range: 2.45, kind: 'kick', kb: 0.55, hitstun: 0.55, ki: 20, high: true, leap: 1.55, fx: 'dash' },
   slam: { clip: 'flying', speed: 0.92, impact: 0.58, total: 0.78, dmg: 15, range: 1.85, kind: 'kick', kb: 0.5, hitstun: 0.8, ki: 18, high: true, slam: true, peak: 1.55, up: 0.30, down: 0.28, stun: 0.95, fx: 'slam' },
-  combo: { clip: 'combo', speed: 1.7, impact: 999, total: 1.72, dmg: 0, range: 1.95, kind: 'punch', combo: true }
+  combo: { clip: 'combo', speed: 1.7, impact: 999, total: 1.72, dmg: 0, range: 1.95, kind: 'punch', combo: true },
+  /* 커맨드 연계기: 정권→발차기→발차기 → 태극 폭풍각 (360도 광역) */
+  taeguk: {
+    clip: 'round', speed: 0.98, impact: 999, total: 1.14, dmg: 0, range: 3.4, kind: 'kick',
+    kb: 1.1, hitstun: 0.95, ki: 26, high: true, spin: true, fx: 'taeguk', omni: true,
+    hitList: [{ t: 0.30, dmg: 26, push: 3.4, kb: 0.9, hitstun: 1.0, range: 3.4, omni: true, fx: 'taegukBurst' }]
+  },
+  /* 커맨드 연계기: 정권→정권→나래차기(또는 정권→나래차기) → 비연 삼연각 (돌진 3연타) */
+  biyeon: {
+    clip: 'flying', speed: 1.15, impact: 999, total: 0.98, dmg: 0, range: 3.0, kind: 'kick',
+    kb: 0.6, hitstun: 0.6, ki: 24, high: true, leap: 1.4, fx: 'biyeon',
+    hitList: [
+      { t: 0.15, dmg: 9, push: 1.0, kb: 0.05, hitstun: 0.3, range: 2.6, omni: true, fx: 'bolt' },
+      { t: 0.37, dmg: 9, push: 1.2, kb: 0.1, hitstun: 0.34, range: 2.9, omni: true, fx: 'bolt' },
+      { t: 0.60, dmg: 16, push: 2.6, kb: 0.7, hitstun: 0.8, range: 3.1, omni: true, fx: 'biyeonHit' }
+    ]
+  }
 };
 var PUNCH_ALT = false;
 
@@ -6355,6 +6858,15 @@ Fighter.prototype.update = function (dt) {
   if (this.attack) {
     var a = this.attack; a.t += dt;
     if (!a.done && a.t >= a.mv.impact) { a.done = true; this.pendingHit = a; }
+    /* 다단 히트 (커맨드 연계기) */
+    if (a.mv.hitList) {
+      a.ni = a.ni || 0;
+      while (a.ni < a.mv.hitList.length && a.t >= a.mv.hitList[a.ni].t) {
+        var hi = a.mv.hitList[a.ni];
+        a.ni++;
+        (this.pendingHits || (this.pendingHits = [])).push(hi);
+      }
+    }
     if (a.mv.combo) {
       var hits = a.mv.hits || 10;
       var u = clamp((a.t - 0.12) / (a.mv.total - 0.35), 0, 1);
@@ -6947,7 +7459,8 @@ function buildHeroSkin(model, fem) {
   var belt = new THREE.Mesh(new THREE.TorusGeometry(rAt(beltY) + 0.005, fem ? 0.019 : 0.023, 10, 28), MAT.black);
   belt.position.set(0, beltY, 0.006);
   belt.rotation.x = Math.PI / 2;
-  belt.scale.set(1, 1, ZR);
+  /* 회전 후 로컬 y축이 앞뒤(Z) 방향이므로 몸통 단면(ZR)에 맞춰 타원으로 눌러 붙인다 */
+  belt.scale.set(1, ZR, 1);
   add('mixamorigSpine', belt);
   add('mixamorigSpine', boxAt(new THREE.Vector3(0.048, beltY - 0.016, ZR * rAt(beltY) + 0.016), fem ? 0.062 : 0.075, 0.044, 0.032, MAT.black, 0.12));
   add('mixamorigSpine', strip(new THREE.Vector3(0.040, beltY - 0.024, ZR * rAt(beltY) + 0.014), new THREE.Vector3(0.020, beltY - 0.112, ZR * rAt(beltY) + 0.006), fem ? 0.030 : 0.038, 0.011, MAT.black, new THREE.Vector3(0, 0, 1)));
@@ -7269,6 +7782,8 @@ function startFight(stageIdx) {
   if (stageGroup) disposeGroup(stageGroup);
   fx.forEach(function (o) { scene.remove(o); });
   fx = [];
+  cfxClear();
+  resetCmd();
   if (player) { scene.remove(player.group); if (player.aura) scene.remove(player.aura); }
   if (enemy) { scene.remove(enemy.group); if (enemy.aura) scene.remove(enemy.aura); }
   G.stage = stageIdx;
@@ -7295,6 +7810,7 @@ function setUiVisible(on) {
   $('hud').classList.toggle('on', on);
   $('pad').classList.toggle('on', on);
   $('pauseBtn').classList.toggle('on', on);
+  $('landBtn').classList.toggle('on', on);
   $('stick').classList.toggle('on', on);
 }
 
@@ -7323,8 +7839,9 @@ function showCombo(n) {
   $('comboTxt').textContent = n >= 10 ? '단 콤보!' : '연타';
   w.classList.add('on');
   w.classList.toggle('hot', n >= 10);
+  setComboStage(n);
 }
-function hideCombo() { $('comboWrap').classList.remove('on'); }
+function hideCombo() { $('comboWrap').classList.remove('on'); $('comboWrap').classList.remove('hot'); setComboStage(0); }
 function toast(txt, color) {
   var t = $('toast');
   t.textContent = txt;
@@ -7360,7 +7877,7 @@ function resolveHit(attacker, move, isCombo) {
   if (target.ko) return false;
   var dx = Math.abs(target.x - attacker.x);
   var inFront = (target.x - attacker.x) * attacker.facing > -0.1;
-  if (dx > move.range || !inFront) return false;
+  if (dx > move.range || (!move.omni && !inFront)) return false;
 
   var dmg = isCombo ? 4 : move.dmg;
   var res = target.takeHit(dmg, move, attacker.facing);
@@ -7394,6 +7911,7 @@ function resolveHit(attacker, move, isCombo) {
     G.combo++; G.comboT = 1.8; G.maxCombo = Math.max(G.maxCombo, G.combo);
     showCombo(G.combo);
     sfxCombo(G.combo);
+    comboHitFx(p, G.combo);
     if (G.combo === 10) { toast('10단 콤보!', '#ffe6a8'); G.slow = 0.55; flashScreen(0.35); }
     if (G.combo > 0 && G.combo % 10 === 0 && G.combo > 10) { toast(G.combo + '단 콤보!', '#ffe6a8'); G.slow = 0.5; }
   } else {
@@ -7429,7 +7947,7 @@ function flashScreen(a) {
 /* ---------- AI ---------- */
 function updateAI(dt) {
   var e = enemy, p = player;
-  if (!e || e.ko || G.over) return;
+  if (!e || e.ko || G.over || G.aiOff) return;
   var st = STAGES[G.stage];
   var dx = p.x - e.x;
   var dist = Math.abs(dx);
@@ -7494,6 +8012,9 @@ function pressAct(act, down) {
     return;
   }
   if (down) {
+    if (act === 'punch' || act === 'kick' || act === 'narae') {
+      if (cmdPush(act)) { doSpecial(); return; }
+    }
     if (act === 'combo') {
       if (G.ki < 100) { toast('기가 부족하다', '#9fd9c6'); return; }
       if (player.startAttack('combo')) {
@@ -7602,10 +8123,11 @@ function updateCamera(dt) {
   var mid = (px + ex) / 2;
   var span = Math.abs(px - ex);
   var aspect = camera.aspect;
+  var comp = isCompactView();
   var vfov = camera.fov * Math.PI / 180;
   var hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-  var needW = Math.max(2.2, span + 1.0);
-  var needH = 2.35;
+  var needW = Math.max(2.2, span + 1.0) * (comp ? 1.26 : 1);
+  var needH = comp ? 3.0 : 2.35;
   var dH = (needW / 2) / Math.tan(hfov / 2);
   var dV = (needH / 2) / Math.tan(vfov / 2);
   var dist = Math.max(dH, dV, 3.2);
@@ -7617,8 +8139,8 @@ function updateCamera(dt) {
   var shake = G.shake;
   var sx = shake > 0 ? rand(-1, 1) * shake * 0.16 : 0;
   var sy = shake > 0 ? rand(-1, 1) * shake * 0.16 : 0;
-  camPos.set(G.camX + 0.22 + sx, 1.18 + sy * 0.5, G.camZ);
-  camTarget.set(G.camX, 1.06 + sy * 0.28, 0);
+  camPos.set(G.camX + 0.22 + sx, (comp ? 1.52 : 1.18) + sy * 0.5, G.camZ);
+  camTarget.set(G.camX, (comp ? 1.58 : 1.06) + sy * 0.28, 0);
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
   G.shake = Math.max(0, G.shake - dt * 3.4);
@@ -7699,7 +8221,7 @@ function loop(now) {
       }
     }
 
-    if (player) { player.update(sdt); handlePending(player, sdt); }
+    if (player) { if (CMD.pending) doSpecial(); player.update(sdt); handlePending(player, sdt); }
     if (enemy) { enemy.update(sdt); handlePending(enemy, sdt); }
 
     /* 콤보 타이머 */
@@ -7716,6 +8238,7 @@ function loop(now) {
   }
 
   updateFx(dt);
+  updateCfx(dt);
   if (stageGroup) {
     for (var i = 0; i < ambient.length; i++) {
       var a = ambient[i];
@@ -7741,6 +8264,7 @@ function loop(now) {
     }
   }
   if (G.mode === 'musou') updateMusouCamera(dt); else updateCamera(dt);
+  updateComboAura(dt);
   renderer.render(scene, camera);
 }
 
@@ -7769,6 +8293,23 @@ function handlePending(f, dt) {
     if (isLast) { m2.dmg = 12; m2.kind = 'kick'; }
     resolveHit(f, m2, true);
     if (isLast) { G.slow = 0.7; G.shake = Math.max(G.shake, 0.6); flashScreen(0.3); }
+  }
+  /* 커맨드 연계기 다단 히트 */
+  if (f.pendingHits && f.pendingHits.length) {
+    var hs = f.pendingHits; f.pendingHits = null;
+    for (var hi = 0; hi < hs.length; hi++) {
+      var h = hs[hi];
+      var hmv = {
+        kind: h.kind || 'kick', dmg: h.dmg, range: h.range || 2.8, hitstun: h.hitstun || 0.4,
+        kb: h.kb || 0.2, push: h.push || 1.4, high: true, omni: !!h.omni, fx: h.fx || ''
+      };
+      resolveHit(f, hmv, false);
+      var tgt = f === player ? enemy : player;
+      var hp2 = tgt ? hitPoint(f, tgt) : new THREE.Vector3(f.x, 1.15, f.z || 0);
+      if (h.fx === 'taegukBurst') taegukBurstFx(f, f.giantT > 0);
+      else if (h.fx === 'biyeonHit') biyeonHitFx(f, true);
+      else if (h.fx === 'bolt') { fxBolt(hp2, 1.0); biyeonHitFx(f, false); }
+    }
   }
 }
 
@@ -7886,6 +8427,14 @@ $('btnNext').addEventListener('click', function () {
 $('btnRetry').addEventListener('click', function () { $('ovResult').classList.remove('on'); startStage(); });
 $('btnHome').addEventListener('click', showTitle);
 $('pauseBtn').addEventListener('click', togglePause);
+$('landBtn').addEventListener('click', goLandscape);
+$('btnTitleLand').addEventListener('click', goLandscape);
+$('btnPauseLand').addEventListener('click', goLandscape);
+document.addEventListener('fullscreenchange', function () { setTimeout(resize, 170); });
+document.addEventListener('webkitfullscreenchange', function () { setTimeout(resize, 170); });
+if (window.screen && screen.orientation && screen.orientation.addEventListener) {
+  screen.orientation.addEventListener('change', function () { setTimeout(resize, 170); });
+}
 $('btnResume').addEventListener('click', togglePause);
 $('btnQuit').addEventListener('click', function () { G.paused = false; $('ovPause').classList.remove('on'); showTitle(); });
 $('btnSound').addEventListener('click', function () {
@@ -7920,7 +8469,22 @@ var MMOVES = {
   kick: { clip: 'round', speed: 1.30, impact: 0.31, total: 0.84, dmg: 18, range: 2.65, arc: Math.PI * 2, kind: 'kick', kb: 0, hitstun: 0.54, ki: 7, high: true, knock: 6.8, spin: true, fx: 'spin' },
   /* 나래차기: 돌진 2연타 */
   narae: { clip: 'flying', speed: 1.06, impact: 0.25, total: 1.02, dmg: 12, range: 3.00, arc: Math.PI * 0.95, kind: 'kick', kb: 0, hitstun: 0.46, ki: 6, high: true, knock: 5.6, leap: 3.2, fx: 'dash', twin: true, twinAt: 0.50, twinDmg: 14 },
-  combo: { clip: 'combo', speed: 1.70, impact: 999, total: 1.72, dmg: 0, range: 3.15, arc: Math.PI * 2, kind: 'punch', combo: true }
+  combo: { clip: 'combo', speed: 1.70, impact: 999, total: 1.72, dmg: 0, range: 3.15, arc: Math.PI * 2, kind: 'punch', combo: true },
+  /* 커맨드 연계기 (무쌍) */
+  taeguk: {
+    clip: 'round', speed: 0.98, impact: 999, total: 1.14, dmg: 0, range: 4.3, arc: Math.PI * 2, kind: 'kick',
+    knock: 12, hitstun: 0.95, ki: 20, high: true, spin: true, fx: 'taeguk',
+    hitList: [{ t: 0.30, dmg: 38, knock: 12, hitstun: 1.0, range: 4.3, arc: Math.PI * 2, fx: 'taegukBurst', ki: 10 }]
+  },
+  biyeon: {
+    clip: 'flying', speed: 1.15, impact: 999, total: 0.98, dmg: 0, range: 3.5, arc: Math.PI * 0.95, kind: 'kick',
+    knock: 7, hitstun: 0.5, ki: 8, high: true, leap: 2.8, fx: 'biyeon',
+    hitList: [
+      { t: 0.15, dmg: 11, knock: 3, hitstun: 0.32, range: 3.2, arc: Math.PI * 0.95, fx: 'bolt', ki: 3 },
+      { t: 0.37, dmg: 11, knock: 4, hitstun: 0.34, range: 3.4, arc: Math.PI * 0.95, fx: 'bolt', ki: 3 },
+      { t: 0.60, dmg: 20, knock: 9, hitstun: 0.7, range: 3.6, arc: Math.PI * 2, fx: 'biyeonHit', ki: 5 }
+    ]
+  }
 };
 
 /* ---------- 롤 스타일 액티브 스킬 ---------- */
@@ -8273,6 +8837,8 @@ function startMusou() {
   musouBuildArena();
   fx.forEach(function (o) { scene.remove(o); });
   fx = [];
+  cfxClear();
+  resetCmd();
   if (player) { scene.remove(player.group); if (player.aura) scene.remove(player.aura); }
   if (enemy) { scene.remove(enemy.group); if (enemy.aura) scene.remove(enemy.aura); }
   enemy = null; G.enemy = null;
@@ -8351,7 +8917,8 @@ function musouStop() {
 function updateMusouCamera(dt) {
   var p = player; if (!p) return;
   var tx = p.x, tz = p.z;
-  MTV.set(tx, 9.2, tz + 6.0);
+  var comp = isCompactView();
+  MTV.set(tx, comp ? 10.6 : 9.2, tz + (comp ? 7.2 : 6.0));
   MA.camPos.lerp(MTV, Math.min(1, dt * 5.2));
   var sh = G.shake;
   var sx = sh > 0 ? rand(-1, 1) * sh * 0.22 : 0;
@@ -8517,6 +9084,9 @@ function musouAttack(key) {
   var p = player;
   if (SKILLDEF[key]) { useSkill(key); return; }
   if (!p || p.ko || G.over) return;
+  if (key === 'punch' || key === 'kick' || key === 'narae') {
+    if (cmdPush(key)) { doSpecial(); return; }
+  }
   if (key === 'combo') {
     if (G.ki < 100) { toast('기가 부족하다', '#9fd9c6'); return; }
     if (p.ko) return;
@@ -8646,6 +9216,7 @@ function musouHitEnemy(e, mv, isCombo, lastHit, ox, oz) {
   G.ki = Math.min(100, G.ki + (isCombo ? 1.5 : (mv.ki || 5)));
   G.combo++; G.comboT = 2.4; G.maxCombo = Math.max(G.maxCombo, G.combo);
   showCombo(G.combo);
+  comboHitFx(hp, G.combo);
   if (G.combo % 10 === 0) {
     sfxCombo(G.combo);
     toast(G.combo + '단 콤보!', '#ffe6a8');
@@ -8920,6 +9491,24 @@ function updateMusou(sdt, rawDt) {
     kickTwinFx(p);
   }
   if (p.pendingComboHit) { var pn = p.pendingComboHit; p.pendingComboHit = null; musouComboPulse(pn); }
+  /* 커맨드 연계기 다단 히트 (무쌍) */
+  if (p.pendingHits && p.pendingHits.length) {
+    var phs = p.pendingHits; p.pendingHits = null;
+    for (var ph = 0; ph < phs.length; ph++) {
+      var hh = phs[ph];
+      musouPlayerImpact({
+        mv: {
+          kind: hh.kind || 'kick', dmg: hh.dmg, range: hh.range || 3.2, arc: hh.arc || Math.PI * 2,
+          knock: hh.knock || 6, hitstun: hh.hitstun || 0.4, ki: hh.ki || 5, high: true, fx: ''
+        }
+      });
+      if (hh.fx === 'taegukBurst') taegukBurstFx(p, p.giantT > 0);
+      else if (hh.fx === 'biyeonHit') biyeonHitFx(p, true);
+      else if (hh.fx === 'bolt') biyeonHitFx(p, false);
+    }
+  }
+  /* 커맨드 대기 */
+  if (CMD.pending) doSpecial();
 
   /* 적 */
   var i, j;
@@ -9085,7 +9674,12 @@ TK.info = function () {
     px: player ? +player.x.toFixed(2) : null, ex: enemy ? +enemy.x.toFixed(2) : null,
     pz: player ? +player.z.toFixed(2) : null, fov: camera.fov,
     pr: renderer.getPixelRatio(),
-    fx: fx.length, clips: Object.keys(builtClips).length
+    fx: fx.length,
+    clips: Object.keys(builtClips).length,
+    cmd: CMD.buf.map(function (x) { return x.a; }),
+    lastSpecial: CMD.lastKey, specialCount: CMD.count,
+    tier: ARO.tier, cfx: cfx.length, compact: isCompactView(),
+    vw: window.innerWidth, vh: window.innerHeight
   };
 };
 TK.musou = function () { startMusou(); };
@@ -9123,6 +9717,36 @@ TK.musouInfo = function () {
   };
 };
 TK.skill = function (k) { useSkill(k); return TK.musouInfo().skills; };
+/* ---- 검증용 훅: 커맨드 / 연타 이펙트 ---- */
+TK.special = function (k) {
+  CMD.pending = (k === 'biyeon' ? 'biyeon' : 'taeguk');
+  CMD.pendT = performance.now();
+  return doSpecial();
+};
+TK.cmdSet = function (arr) {
+  var now = performance.now();
+  CMD.buf = (arr || []).map(function (a) { return { a: a, t: now }; });
+  return CMD.buf.length;
+};
+TK.aiOff = function (v) { G.aiOff = !!v; return G.aiOff; };
+TK.cfxtest = function (n) {
+  var p = player;
+  CFXT = 0;
+  comboHitFx(new THREE.Vector3(p ? p.x : 0, 1.2, p ? (p.z || 0) : 0), n);
+  return TK.fxProbe();
+};
+TK.fxProbe = function () {
+  return {
+    cfx: cfx.length, fx: fx.length, tier: ARO.tier,
+    aura: !!(ARO.ring && ARO.ring.visible),
+    comboFxTxt: $('comboFx') ? $('comboFx').textContent : '',
+    cutinOn: $('cutin') ? $('cutin').classList.contains('on') : false,
+    cutinTxt: $('cutinTxt') ? $('cutinTxt').textContent : '',
+    lastSpecial: CMD.lastKey, specialCount: CMD.count,
+    pending: CMD.pending, buf: CMD.buf.map(function (x) { return x.a; })
+  };
+};
+TK.landscape = function () { goLandscape(); return { compact: isCompactView(), vw: window.innerWidth, vh: window.innerHeight, fs: !!document.fullscreenElement }; };
 TK.forceSpawn = function (kind) {
   kind = kind === 'boss' ? 'boss' : 'grunt';
   for (var i = 0; i < MA.enemies.length; i++) {

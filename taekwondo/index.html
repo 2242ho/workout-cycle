@@ -160,6 +160,13 @@ window.addEventListener("unhandledrejection", function(e){
          font-size:13px;letter-spacing:.16em;padding:12px}
   .hint{font-size:10px;line-height:1.7;color:#8e846f;margin-top:14px;letter-spacing:.04em}
 
+  /* ---------- 그래픽 중단 알림 ---------- */
+  #glLost{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:60;
+    background:rgba(4,5,7,.94);text-align:center;padding:24px}
+  #glLost.on{display:flex}
+  #glLost .msg{font-family:"Black Han Sans",Pretendard,sans-serif;font-size:17px;letter-spacing:.06em;color:var(--gold2)}
+  #glLost .s2{font-size:11px;line-height:1.8;color:#bfb29a;margin-top:12px;letter-spacing:.04em}
+  #glLost .cta{margin-top:20px;width:100%}
   /* ---------- 모드 선택 ---------- */
   .modes{display:flex;gap:8px;margin-top:20px}
   .modeBtn{flex:1;padding:11px 8px;border:1px solid var(--line);border-radius:3px;cursor:pointer;color:var(--hanji);
@@ -219,8 +226,7 @@ window.addEventListener("unhandledrejection", function(e){
   #loading .b i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#d9a441,#f6d98a);transition:width .25s}
   #loading .s{font-size:10px;color:#8d8471;letter-spacing:.3em}
 
-  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
-  #vig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}  #vig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
        background:radial-gradient(circle at 50% 50%,transparent 40%,rgba(120,10,10,.55) 100%)}
   #pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + 62px);right:10px;width:32px;height:32px;
             border-radius:50%;border:1px solid var(--line);background:rgba(6,8,12,.55);color:var(--gold2);
@@ -376,6 +382,14 @@ window.addEventListener("unhandledrejection", function(e){
     <div class="t">默魂</div>
     <div class="b"><i id="loadBar"></i></div>
     <div class="s" id="loadTxt">도장을 여는 중</div>
+  </div>
+
+  <div id="glLost">
+    <div>
+      <div class="msg">그래픽이 잠시 멈췄습니다</div>
+      <div class="s2">기기가 잠깐 버거워하면 화면이 멈출 수 있습니다.<br>다시 시작을 누르면 처음부터 열립니다.</div>
+      <button class="cta" id="glLostBtn">다시 시작</button>
+    </div>
   </div>
 </div>
 
@@ -5187,6 +5201,8 @@ function buildStage(idx) {
   sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -3;
   sun.shadow.camera.far = 26;
   sun.shadow.camera.updateProjectionMatrix();
+  sun.castShadow = true;
+  renderer.shadowMap.enabled = true;
   if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
 }
 
@@ -6478,6 +6494,9 @@ function musouBuildArena() {
   rim.color.set(0xff6a3a); rim.color.convertSRGBToLinear();
   rim.intensity = 0.85;
   rim.position.set(6, 5, -6);
+  /* 무쌍은 프레임 부담을 줄이기 위해 그림자 패스 생략 */
+  sun.castShadow = false;
+  renderer.shadowMap.enabled = false;
 
   /* 바닥 */
   var stex = stoneTex(); stex.wrapS = stex.wrapT = THREE.RepeatWrapping; stex.repeat.set(15, 15);
@@ -6665,7 +6684,7 @@ function startMusou() {
   hideCombo();
 
   camera.fov = 66; camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   resize();
   MA.camPos.set(0, 9.2, 6.6);
   camera.position.copy(MA.camPos);
@@ -6697,7 +6716,7 @@ function musouStop() {
   MA.stick.x = 0; MA.stick.z = 0; MA.stick.mag = 0;
   MTSTICK = null;
   if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
-  if (renderer.getPixelRatio() > 1.5) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); resize(); }
+  if (renderer.getPixelRatio() > 1.25) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); resize(); }
   G.mode = 'duel';
 }
 
@@ -7180,6 +7199,15 @@ $('modeDuel').addEventListener('click', function () { audioInit(); setModePick('
 $('modeMusou').addEventListener('click', function () { audioInit(); setModePick('musou'); });
 $('mBtnRetry').addEventListener('click', function () { $('ovMusou').classList.remove('on'); startMusou(); });
 $('mBtnHome').addEventListener('click', showTitle);
+
+/* ---------- 그래픽 중단 대비 ---------- */
+canvas.addEventListener('webglcontextlost', function (e) {
+  if (e && e.preventDefault) e.preventDefault();
+  G.paused = true;
+  G.running = false;
+  $('glLost').classList.add('on');
+}, false);
+$('glLostBtn').addEventListener('click', function () { location.reload(); });
 
 /* ---------- 시작 ---------- */
 resize();

@@ -109,6 +109,10 @@ window.addEventListener("unhandledrejection", function(e){
   .btn.atk .em{font-size:17px;margin-bottom:1px}
   .btn.atk[data-act="slam"]{border-color:rgba(196,156,255,.8);
      background:radial-gradient(circle at 40% 30%,rgba(58,34,88,.96),rgba(12,8,20,.96) 72%)}
+  .btn.atk .cdTxt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+     border-radius:50%;background:rgba(2,4,8,.74);font-family:"Black Han Sans",Pretendard,sans-serif;
+     font-style:normal;font-size:16px;color:#d9c6ff;letter-spacing:0}
+  .btn.atk.cooling .cdTxt{display:flex}
   .btn.combo{grid-column:span 2;width:auto;height:50px;flex-direction:row;gap:6px;font-size:11px;border-radius:25px;
      border-color:rgba(255,210,110,.8);
      background:radial-gradient(circle at 40% 30%,rgba(120,84,26,.96),rgba(24,14,4,.96) 72%)}
@@ -319,7 +323,7 @@ window.addEventListener("unhandledrejection", function(e){
         <button class="btn atk" data-act="front"><span class="em">🦵</span>앞차기</button>
         <button class="btn atk" data-act="round"><span class="em">🌀</span>돌려차기</button>
         <button class="btn atk" data-act="flying"><span class="em">💥</span>날아차기</button>
-        <button class="btn atk" data-act="slam"><span class="em">🌋</span>내려찍기</button>
+        <button class="btn atk" data-act="slam"><span class="em">🌋</span>내려찍기<i class="cdTxt"></i></button>
         <button class="btn combo" data-act="combo"><span class="num">10단</span><small>콤보</small></button>
       </div>
     </div>
@@ -5594,7 +5598,7 @@ function sayLine(kind) {
         if (done) return;
         try { ss.cancel(); } catch (e) {}
         voxSynth(kind === 'combo' ? 'skill' : kind);   /* 지원은 하지만 소리가 안 나는 환경 */
-      }, 190);
+      }, 260);
       return text;
     } catch (e) {}
   }
@@ -6521,7 +6525,9 @@ function pressAct(act, down) {
       return;
     }
     var mv = MOVES[act];
+    if (mv && act === 'slam' && MSK.slamCd > 0) { toast('내려찍기 준비 중', '#c9b0ff'); return; }
     if (mv && player.startAttack(act)) {
+      if (act === 'slam') MSK.slamCd = 3.5;
       if (mv.fx === 'slam') sfxSlamAir();
       else sfxWhoosh(mv.high, mv.fx);
       sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
@@ -6630,6 +6636,7 @@ function loop(now) {
   /* 히트스톱 */
   var frozen = false;
   if (G.hitstop > 0) { G.hitstop -= dt; frozen = true; }
+  if (MSK.slamCd > 0) MSK.slamCd = Math.max(0, MSK.slamCd - dt);
 
   if (G.running && !G.paused && !frozen) {
     var ts = G.slow > 0 ? 0.32 : 1;
@@ -6695,6 +6702,7 @@ function loop(now) {
       if (G.resultT <= 0) showResult();
     }
     updateHud();
+    updateSkillUi();
     }
   }
 
@@ -6903,7 +6911,7 @@ var SKILLDEF = {
 var MSK = {
   cd: { giant: 0, bomb: 0, invincible: 0 },
   bombs: [], shield: null, shieldCore: null, shieldRing: null,
-  bombGeo: null, uiT: 0, dashT: 0
+  bombGeo: null, uiT: 0, dashT: 0, slamCd: 0
 };
 
 function endGiant() {
@@ -7033,8 +7041,17 @@ function useSkill(key) {
 function updateSkillUi(force) {
   var p = player; if (!p) return;
   var now = performance.now();
+  var slamBtns = document.querySelectorAll('.btn.atk[data-act="slam"]');
   if (!force && now - MSK.uiT < 80) return;
   MSK.uiT = now;
+  /* 내려찍기 쿨타임 */
+  for (var s = 0; s < slamBtns.length; s++) {
+    var sb = slamBtns[s];
+    var scd = MSK.slamCd || 0;
+    sb.classList.toggle('cooling', scd > 0);
+    var st2 = sb.querySelector('.cdTxt');
+    if (st2) st2.textContent = scd > 0 ? (scd >= 10 ? String(Math.ceil(scd)) : (Math.ceil(scd * 10) / 10).toFixed(1)) : '';
+  }
   var els = document.querySelectorAll('.btn.skill');
   for (var i = 0; i < els.length; i++) {
     var b = els[i], k = b.getAttribute('data-skill');
@@ -7257,7 +7274,7 @@ function startMusou() {
   /* 스킬 초기화 */
   MSK.cd.giant = 0; MSK.cd.bomb = 0; MSK.cd.invincible = 0;
   MSK.shield = null; MSK.shieldCore = null; MSK.shieldRing = null;
-  MSK.dashT = 0; MSK.uiT = 0;
+  MSK.dashT = 0; MSK.uiT = 0; MSK.slamCd = 0;
   clearBombs();
   MA.stick.x = 0; MA.stick.z = 0; MA.stick.mag = 0;
   G.combo = 0; G.comboT = 0; G.maxCombo = 0; G.ki = 0; G.dmgDealt = 0;
@@ -7501,10 +7518,12 @@ function musouAttack(key) {
   }
   var mv = MMOVES[key];
   if (!mv) return;
+  if (key === 'slam' && MSK.slamCd > 0) { toast('내려찍기 준비 중', '#c9b0ff'); return; }
   if (!p.canAct()) { MABUF.key = key; MABUF.t = 0.45; return; }
   if (p.canAct()) {
     musouAim();
     if (p.startAttack(key, mv)) {
+      if (key === 'slam') MSK.slamCd = 3.5;
       if (mv.fx === 'slam') sfxSlamAir();
       else sfxWhoosh(mv.high, mv.fx);
       sayLine(mv.fx === 'wind' ? 'attack' : 'attackLow');
@@ -8045,7 +8064,8 @@ TK.musouInfo = function () {
       invulnT: player ? +(player.invulnT || 0).toFixed(1) : 0,
       scale: player ? +player.model.scale.x.toFixed(2) : null,
       bombs: MSK.bombs.length,
-      shield: !!(MSK.shield && MSK.shield.visible)
+      shield: !!(MSK.shield && MSK.shield.visible),
+      slamCd: +MSK.slamCd.toFixed(1)
     },
     sfx: (window.__TK_SFX || []).slice(-12),
     vox: (window.__TK_VOX || []).slice(-8)

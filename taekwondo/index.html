@@ -308,6 +308,16 @@ window.addEventListener("unhandledrejection", function(e){
   #landBtn.on{display:flex}
   #toast.long.show{animation-duration:1.5s}
 
+  /* ---------- 좁은 세로 화면: 1:1 우측 공격 버튼이 화면 밖으로 잘리지 않게 ---------- */
+  @media (orientation: portrait) and (max-width: 430px){
+    #pad{padding:0 10px calc(env(safe-area-inset-bottom) + 12px);gap:8px}
+    #pad .side{gap:7px}
+    .btn.move{width:52px;height:52px}
+    .btn.block{width:54px;height:54px}
+    .btn.atk{width:56px;height:56px}
+    .atkGrid{grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:6px}
+  }
+
   /* ---------- 모바일 가로 모드 (짧은 높이) ---------- */
   @media (orientation: landscape) and (max-height: 560px){
     #hud{padding:calc(env(safe-area-inset-top) + 3px) 14px 0;gap:6px}

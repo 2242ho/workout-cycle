@@ -123,8 +123,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #titleScreen{position:absolute;inset:0;display:flex;background:
   radial-gradient(120% 90% at 15% 20%,rgba(120,16,20,.35),transparent 55%),
   linear-gradient(100deg,rgba(4,5,8,.94) 0%,rgba(4,5,8,.86) 42%,rgba(4,5,8,.25) 68%,rgba(4,5,8,.55) 100%);
-  pointer-events:auto;transition:opacity .45s;}
-#titleScreen.hide{opacity:0;pointer-events:none;}
+  pointer-events:auto;transition:opacity .45s,visibility .45s;}
+#titleScreen.hide{opacity:0;pointer-events:none;visibility:hidden;}
+#titleScreen.hide *{pointer-events:none !important;}
 .tLeft{width:470px;padding:24px 0 0 34px;}
 .tKicker{font-size:10px;letter-spacing:5px;color:var(--gold);opacity:.9;}
 .tTitle{font-family:"Black Han Sans","Do Hyeon","Jua",sans-serif;font-size:76px;line-height:.9;letter-spacing:-2px;
@@ -595,6 +596,13 @@ const SND = {
     this.tone('square', 240, 90, 0.2, 0.12, t);
   }
 };
+/* Web Audio is optional: a blocked / broken audio node must never break the game loop */
+for (const _k of Object.keys(SND)) {
+  if (typeof SND[_k] === 'function') {
+    const _f = SND[_k];
+    SND[_k] = function () { try { return _f.apply(this, arguments); } catch (err) { return undefined; } };
+  }
+}
 
 /* ---------------- input ---------------- */
 const KEY = {};
@@ -636,7 +644,8 @@ function keyVec() {
 const stickEl = document.getElementById('stick'), knob = document.getElementById('stickKnob');
 function stickStart(e) {
   SND.init();
-  JP.active = true; JP.id = e.pointerId; stickEl.setPointerCapture?.(e.pointerId);
+  JP.active = true; JP.id = e.pointerId;
+  try { stickEl.setPointerCapture?.(e.pointerId); } catch (err) { }
   stickMove(e);
 }
 function stickMove(e) {
@@ -654,6 +663,8 @@ function stickMove(e) {
 }
 function stickEnd(e) {
   if (!JP.active) return;
+  // ignore other fingers lifting (attack buttons tapped while the stick finger is still down)
+  if (e && e.pointerId != null && e.pointerId !== JP.id) return;
   JP.active = false; JP.id = -1; JP.x = JP.y = JP.nx = JP.ny = 0; JP.mag = 0;
   knob.style.transform = 'translate(0,0)';
 }
@@ -2422,6 +2433,12 @@ function updatePlayer(p, dt) {
   /* ---- grab / piledriver branch ---- */
   if (p.state === 'grab') { updateGrabState(p, dt); clampPlayerToStage(p); return; }
   if (p.state === 'piledrive') { updatePiledriver(p, dt); clampPlayerToStage(p); return; }
+  // safety: a grab handle must never outlive the grab state (hurt / skill / knocked away)
+  if (p.grab) {
+    const ge = p.grab;
+    if (ge) { ge.grabbedBy = null; if (ge.state === 'grabbed') { ge.state = 'idle'; ge.st = 0; ge.hurtT = .2; } }
+    p.grab = null;
+  }
 
   // timers
   if (p.hurtT > 0) p.hurtT -= dt;
@@ -2640,9 +2657,11 @@ function updateSpecial(p, dt) {
 function useSkill(id) {
   const p = world.player;
   if (!p || p.dead || G.mode !== 'play' || G.paused) return;
+  if (p.state === 'piledrive') return;
   const sk = SKILLS[id];
   if (!sk) return;
   if (p.cd[id] > 0) { toast(`${sk.name} 쿨타임 ${Math.ceil(p.cd[id])}초`); return; }
+  if (p.state === 'grab' && p.grab) releaseGrab(true);
   switch (id) {
     case 'giant':
       p.giantT = sk.dur; p.scaleMul = 1.32;
@@ -2757,6 +2776,7 @@ function hurtPlayer(dmg, fromX, opt = {}) {
   p.flash = .6;
   p.hurtT = .34;
   p.invuln = Math.max(p.invuln, .55);
+  if (p.state === 'grab' && p.grab) releaseGrab(true);
   p.state = 'hurt'; p.st = 0;
   p.vx = (p.x >= fromX ? 1 : -1) * (opt.kb || 110);
   addNum(p.x, p.y, p.z + 70, '-' + dmg, '#ff8a7a', 16);
@@ -3067,6 +3087,7 @@ function updateEnemy(e, dt) {
     }
     case 'hurt': {
       e.x += e.vx * dt; e.vx *= Math.pow(.06, dt);
+      if (e.hurtT <= 0) { e.state = 'idle'; e.st = 0; e.atkCd = Math.max(e.atkCd || 0, .25); }
       break;
     }
   }
@@ -3175,6 +3196,7 @@ function updateBoss(b, dt) {
       break;
     case 'hurt':
       b.x += b.vx * dt; b.vx *= Math.pow(.08, dt);
+      if (b.hurtT <= 0) { b.state = 'idle'; b.st = 0; }
       break;
     case 'dead': break;
   }
@@ -4121,7 +4143,8 @@ function toggleFullscreen() {
   const d = document.documentElement;
   try {
     if (!document.fullscreenElement) {
-      (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d);
+      const _p = (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d);
+      if (_p && typeof _p.catch === 'function') _p.catch(() => { });
       setTimeout(() => {
         try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { }
       }, 250);
@@ -4299,41 +4322,49 @@ function render() {
 /* ---------------- loop ---------------- */
 function frame(now) {
   requestAnimationFrame(frame);
-  let raw = (now - lastT) / 1000;
-  lastT = now;
-  if (!isFinite(raw) || raw < 0) raw = 0.016;
-  raw = Math.min(raw, 0.05);
-  G.time += raw;
-  G.flash = Math.max(0, G.flash - raw * 3.2);
-  G.shake *= Math.pow(.015, raw);
-  if (G.shake < .2) G.shake = 0;
+  try {
+    let raw = (now - lastT) / 1000;
+    lastT = now;
+    if (!isFinite(raw) || raw < 0) raw = 0.016;
+    raw = Math.min(raw, 0.05);
+    G.time += raw;
+    G.flash = Math.max(0, G.flash - raw * 3.2);
+    G.shake *= Math.pow(.015, raw);
+    if (G.shake < .2) G.shake = 0;
 
-  let dt = raw;
-  if (G.hitstop > 0) { G.hitstop -= raw; dt *= .07; }
-  if (G.slowMo > 0) { G.slowMo -= raw; dt *= .42; }
+    let dt = raw;
+    if (G.hitstop > 0) { G.hitstop -= raw; dt *= .07; }
+    if (G.slowMo > 0) { G.slowMo -= raw; dt *= .42; }
 
-  if (!G.paused) {
-    if (G.mode === 'intro') {
-      world.introT += dt;
-      if (world.introT > 2.2 && !document.getElementById('helpModal').classList.contains('on')) G.mode = 'play';
-      updateWorld(dt);
-    } else if (G.mode === 'play' || G.mode === 'down') {
-      updateWorld(dt);
-    } else if (G.mode === 'ending') {
-      world.endT += raw;
-      if (world.ending) world.ending.t += raw;
-      // keep particles alive
-      for (const q of world.parts) { q.t += dt; q.z += (q.vz || 0) * dt; }
-      world.parts = world.parts.filter(q => q.t < q.life);
-      for (const f of world.fx) f.t += dt;
-      world.fx = world.fx.filter(f => f.t < f.life);
-      G.camX = lerp(G.camX, clamp((world.boss ? world.boss.x : 900) - W * .42, 0, world.st.width - W), dt * 2);
-    } else if (G.mode === 'title') {
-      // idle title animation only
+    if (!G.paused) {
+      if (G.mode === 'intro') {
+        world.introT += dt;
+        if (world.introT > 2.2 && !document.getElementById('helpModal').classList.contains('on')) G.mode = 'play';
+        updateWorld(dt);
+      } else if (G.mode === 'play' || G.mode === 'down') {
+        updateWorld(dt);
+      } else if (G.mode === 'ending') {
+        world.endT += raw;
+        if (world.ending) world.ending.t += raw;
+        // keep particles alive
+        for (const q of world.parts) { q.t += dt; q.z += (q.vz || 0) * dt; }
+        world.parts = world.parts.filter(q => q.t < q.life);
+        for (const f of world.fx) f.t += dt;
+        world.fx = world.fx.filter(f => f.t < f.life);
+        G.camX = lerp(G.camX, clamp((world.boss ? world.boss.x : 900) - W * .42, 0, world.st.width - W), dt * 2);
+      } else if (G.mode === 'title') {
+        // idle title animation only
+      }
+    }
+    if (world.player) updateHUD();
+    render();
+  } catch (err) {
+    // never let one bad frame freeze the loop; keep ticking and log at most once per 1.5s
+    if (!frame._errAt || now - frame._errAt > 1500) {
+      frame._errAt = now;
+      try { console.error('MK frame error:', err); } catch (e2) { }
     }
   }
-  if (world.player) updateHUD();
-  render();
 }
 
 /* ---------------- wiring ---------------- */
@@ -4386,10 +4417,10 @@ function bind() {
   b.addEventListener('click', () => { rotDismissed = true; hint.classList.remove('on'); });
   hint.appendChild(b);
 
-  // ending click → title
-  document.getElementById('stage').addEventListener('pointerdown', (ev) => {
+  // ending click → title (on window: the canvas sits over #stage, which has pointer-events:none)
+  addEventListener('pointerdown', (ev) => {
     if (G.mode === 'ending' && world.ending && world.ending.t > 3.4) {
-      if (ev.target.closest('button')) return;
+      if (ev.target && ev.target.closest && ev.target.closest('button')) return;
       backToTitle();
     }
   });
